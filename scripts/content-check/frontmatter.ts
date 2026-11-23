@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Problem } from "./problem.ts";
 
 /** The seven questions the map routes by, in map order (ADR-0001). */
-const QUESTIONS = [
+export const QUESTIONS = [
   "deployment",
   "communication",
   "split",
@@ -54,7 +54,7 @@ const patternFrontmatterSchema = z
   });
 
 /** A pattern's frontmatter once it has passed the schema. */
-type PatternFrontmatter = z.infer<typeof patternFrontmatterSchema>;
+export type PatternFrontmatter = z.infer<typeof patternFrontmatterSchema>;
 
 /** A markdown file's YAML frontmatter, cut from the rest. */
 interface SplitMarkdown {
@@ -71,8 +71,14 @@ export function splitFrontmatter(text: string): SplitMarkdown | undefined {
   return { yamlText: match[1] ?? "" };
 }
 
-/** Valid frontmatter, or every problem found in it. */
-type ParsedFrontmatter = { frontmatter: PatternFrontmatter } | { frontmatter: undefined; problems: Problem[] };
+/** Valid frontmatter with a way to locate its values, or every problem found in it. */
+type ParsedFrontmatter =
+  | {
+      frontmatter: PatternFrontmatter;
+      /** README line of the frontmatter value at a field path, such as `["conflicts_with", 0]`. */
+      lineOf: (path: readonly PropertyKey[]) => number;
+    }
+  | { frontmatter: undefined; problems: Problem[] };
 
 /**
  * Validates a pattern README's frontmatter. Line numbers count from the top of the README, whose
@@ -113,7 +119,7 @@ export function parsePatternFrontmatter(file: string, yamlText: string, folder: 
       : result.error.issues.flatMap((issue) => describeIssue(file, document, lineAt, issue));
     return { frontmatter: undefined, problems: [...idProblems, ...schemaProblems] };
   }
-  return { frontmatter: result.data };
+  return { frontmatter: result.data, lineOf };
 }
 
 type LineAt = (offset: number) => number;

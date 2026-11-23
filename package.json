@@ -11,12 +11,15 @@
   },
   "packageManager": "npm@11.19.1",
   "scripts": {
+    "build:map": "node scripts/build-map.ts skills/patterns",
     "check": "node scripts/check.ts skills/patterns",
     "typecheck": "tsc --noEmit",
     "test": "node --test \"test/**/*.test.ts\""
   },
   "devDependencies": {
     "@types/node": "^24.19.2",
+    "remark": "^15.0.1",
+    "remark-gfm": "^4.0.1",
     "typescript": "^7.0.2",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"

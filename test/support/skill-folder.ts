@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { stringify } from "yaml";
@@ -13,19 +13,29 @@ process.on("exit", () => rmSync(FIXTURES_FOLDER, { recursive: true, force: true 
 /** Files of a fixture skill folder, keyed by path relative to the folder. */
 export type SkillFiles = Record<string, string>;
 
+/** A map holding only a title and the empty generated block, for the builder to fill. */
+export const SKELETON_MAP = "# Map\n\n<!-- generated:start -->\n<!-- generated:end -->\n";
+
 /**
  * Writes a fixture skill folder into a fresh temporary directory and returns its path.
  *
- * @param files - The folder's files.
+ * @param files - The folder's files. Without a `map.md` among them, the folder gets the skeleton
+ * map, filled by the map builder when the frontmatter lets it build.
  */
 export function writeSkillFolder(files: SkillFiles): string {
   const skillFolder = mkdtempSync(join(FIXTURES_FOLDER, "skill-"));
-  for (const [path, text] of Object.entries(files)) {
+  for (const [path, text] of Object.entries({ "map.md": SKELETON_MAP, ...files })) {
     const filePath = join(skillFolder, path);
     mkdirSync(dirname(filePath), { recursive: true });
     writeFileSync(filePath, text);
   }
+  if (!("map.md" in files)) runBuildMap(skillFolder);
   return skillFolder;
+}
+
+/** Reads a file of a fixture skill folder; throws when it does not exist. */
+export function readFixtureFile(skillFolder: string, path: string): string {
+  return readFileSync(join(skillFolder, path), "utf8");
 }
 
 /**
@@ -83,6 +93,11 @@ export interface CommandResult {
 /** Runs `npm run check`'s script on a fixture skill folder, from inside it so problems name paths relative to it. */
 export function runCheck(skillFolder: string): CommandResult {
   return runScript("scripts/check.ts", skillFolder);
+}
+
+/** Runs `npm run build:map`'s script on a fixture skill folder, which rewrites the generated part of its map. */
+export function runBuildMap(skillFolder: string): CommandResult {
+  return runScript("scripts/build-map.ts", skillFolder);
 }
 
 function runScript(script: string, skillFolder: string): CommandResult {

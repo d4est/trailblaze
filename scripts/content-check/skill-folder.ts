@@ -1,4 +1,4 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
 /** Folder under the skill folder that holds one folder per pattern. */
@@ -22,7 +22,7 @@ interface PatternFolder {
 /**
  * Reads every pattern folder of a skill folder, in folder-name order.
  *
- * @param skillFolder - Path of the folder holding the skill's `patterns/` folder.
+ * @param skillFolder - Path of the folder holding the skill's map and its `patterns/` folder.
  */
 export function readPatternFolders(skillFolder: string): PatternFolder[] {
   const patternsFolder = join(skillFolder, PATTERNS_FOLDER);
@@ -43,7 +43,17 @@ export function readPatternFolders(skillFolder: string): PatternFolder[] {
  * @param skillFolder - Path of the skill folder.
  * @param path - The file's path relative to the skill folder.
  */
-function readSkillFile(skillFolder: string, path: string): SkillFile {
+export function readSkillFile(skillFolder: string, path: string): SkillFile {
   const absolutePath = join(skillFolder, path);
   return { path, text: existsSync(absolutePath) ? readFileSync(absolutePath, "utf8") : undefined };
+}
+
+/**
+ * Writes one file of a skill folder, replacing what it held.
+ *
+ * @param skillFolder - Path of the skill folder.
+ * @param file - The file's path relative to the skill folder, and its new text.
+ */
+export function writeSkillFile(skillFolder: string, file: { path: string; text: string }): void {
+  writeFileSync(join(skillFolder, file.path), file.text);
 }
