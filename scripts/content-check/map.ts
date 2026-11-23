@@ -1,5 +1,4 @@
 import { QUESTIONS, type PatternFrontmatter } from "./frontmatter.ts";
-import { findNodes, parseMarkdown } from "./markdown.ts";
 import { PATTERNS_FOLDER } from "./skill-folder.ts";
 
 /** The map's path in the skill folder. */
@@ -43,26 +42,6 @@ export function rebuildMap(mapText: string, patterns: readonly PatternFrontmatte
   const block = findGeneratedBlock(mapText);
   if (!block) return undefined;
   return mapText.slice(0, block.start) + renderGeneratedBlock(patterns) + mapText.slice(block.end);
-}
-
-/** A pattern slug named by a link in the hand-written part of the map. */
-interface PatternMention {
-  slug: string;
-  line: number;
-}
-
-/** Every pattern linked from the hand-written part of the map, as `patterns/<slug>/...`. */
-export function findHandWrittenMentions(mapText: string): PatternMention[] {
-  const block = findGeneratedBlock(mapText);
-  const isGenerated = (offset: number) => block !== undefined && offset >= block.start && offset < block.end;
-  const linkTarget = new RegExp(`^(?:\\./)?${PATTERNS_FOLDER}/([^/#?]+)`);
-  const tree = parseMarkdown(mapText);
-  return [...findNodes(tree, "link"), ...findNodes(tree, "definition")].flatMap((node) => {
-    const slug = linkTarget.exec(node.url ?? "")?.[1];
-    const start = node.position?.start;
-    if (slug === undefined || !start || isGenerated(start.offset ?? 0)) return [];
-    return [{ slug, line: start.line }];
-  });
 }
 
 function renderGeneratedBlock(patterns: readonly PatternFrontmatter[]): string {

@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join } from "node:path";
+import { join, relative, sep } from "node:path";
 
 /** Folder under the skill folder that holds one folder per pattern. */
 export const PATTERNS_FOLDER = "patterns";
@@ -7,12 +7,24 @@ export const PATTERNS_FOLDER = "patterns";
 /** The folder contributors copy to start a pattern; it is not a pattern itself. */
 export const TEMPLATE_FOLDER = "_template";
 
+/** Says that a slug names no pattern folder, wherever the slug was written. */
+export function unknownPatternMessage(slug: string): string {
+  return `names pattern "${slug}", which has no folder under ${PATTERNS_FOLDER}/`;
+}
+
 /** A file of the skill folder, read but not parsed. */
 export interface SkillFile {
   /** Path relative to the skill folder. */
   path: string;
   /** The file's text, or `undefined` when it does not exist. */
   text: string | undefined;
+}
+
+/** A markdown file of the skill folder that exists, read but not parsed. */
+export interface MarkdownFile {
+  /** Path relative to the skill folder, with `/` between folders. */
+  path: string;
+  text: string;
 }
 
 /** A pattern folder and its README and FAQ, before any parsing. */
@@ -40,6 +52,19 @@ export function readPatternFolders(skillFolder: string): PatternFolder[] {
       readme: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/README.md`),
       faq: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/faq.md`),
     }));
+}
+
+/**
+ * Reads every markdown file of a skill folder, in any depth of folder, in path order.
+ *
+ * @param skillFolder - Path of the skill folder.
+ */
+export function readMarkdownFiles(skillFolder: string): MarkdownFile[] {
+  return readdirSync(skillFolder, { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile() && entry.name.endsWith(".md"))
+    .map((entry) => relative(skillFolder, join(entry.parentPath, entry.name)).split(sep).join("/"))
+    .sort()
+    .map((path) => ({ path, text: readFileSync(join(skillFolder, path), "utf8") }));
 }
 
 /**

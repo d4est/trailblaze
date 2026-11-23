@@ -1,14 +1,17 @@
 import { parsePatternFrontmatter, splitFrontmatter, type PatternFrontmatter } from "./frontmatter.ts";
-import {
-  findHandWrittenMentions,
-  lineOfGeneratedBlock,
-  MAP_FILE,
-  MISSING_MARKERS_MESSAGE,
-  rebuildMap,
-} from "./map.ts";
+import { checkRelativeLinks } from "./links.ts";
+import { lineOfGeneratedBlock, MAP_FILE, MISSING_MARKERS_MESSAGE, rebuildMap } from "./map.ts";
 import type { Problem } from "./problem.ts";
 import { checkReadmeShape } from "./readme-shape.ts";
-import { PATTERNS_FOLDER, readPatternFolders, readSkillFile, TEMPLATE_FOLDER, writeSkillFile } from "./skill-folder.ts";
+import {
+  PATTERNS_FOLDER,
+  readMarkdownFiles,
+  readPatternFolders,
+  readSkillFile,
+  TEMPLATE_FOLDER,
+  unknownPatternMessage,
+  writeSkillFile,
+} from "./skill-folder.ts";
 
 export type { Problem } from "./problem.ts";
 
@@ -20,19 +23,14 @@ const MISSING_MAP: Problem = { file: MAP_FILE, message: "is missing" };
  * @param skillFolder - Path of the folder holding the skill's map and its `patterns/` folder.
  */
 export function checkSkillFolder(skillFolder: string): Problem[] {
-  const { slugs, patterns, problems, shapeProblems } = loadPatterns(skillFolder);
+  const { patterns, problems, shapeProblems } = loadPatterns(skillFolder);
+  const linkProblems = checkRelativeLinks(skillFolder, readMarkdownFiles(skillFolder));
   const mapText = readSkillFile(skillFolder, MAP_FILE).text;
-  if (mapText === undefined) return [...problems, ...shapeProblems, MISSING_MAP];
-
-  const mentionProblems = findHandWrittenMentions(mapText)
-    .filter(({ slug }) => !slugs.has(slug))
-    .map(({ slug, line }) => ({ file: MAP_FILE, line, message: unknownPatternMessage(slug) }));
-
   return [
     ...problems,
     ...shapeProblems,
-    ...mentionProblems,
-    ...checkMapIsFresh(mapText, patterns, problems.length === 0),
+    ...linkProblems,
+    ...(mapText === undefined ? [MISSING_MAP] : checkMapIsFresh(mapText, patterns, problems.length === 0)),
   ];
 }
 
@@ -55,8 +53,6 @@ export function buildMap(skillFolder: string): Problem[] {
 
 /** Every pattern folder of a skill folder, the frontmatter of those that pass, and every problem found. */
 interface LoadedPatterns {
-  /** Slug of every pattern folder, valid or not, so a broken pattern is not also reported as missing. */
-  slugs: ReadonlySet<string>;
   patterns: PatternFrontmatter[];
   /** Problems that stop the map from being built: missing READMEs and wrong frontmatter, the template's included. */
   problems: Problem[];
@@ -66,6 +62,7 @@ interface LoadedPatterns {
 
 function loadPatterns(skillFolder: string): LoadedPatterns {
   const folders = readPatternFolders(skillFolder);
+  // Every pattern folder, valid or not, so a broken pattern is not also reported as missing.
   const slugs = new Set(folders.map(({ folder }) => folder).filter((folder) => folder !== TEMPLATE_FOLDER));
   const patterns: PatternFrontmatter[] = [];
   const problems: Problem[] = [];
@@ -104,7 +101,7 @@ function loadPatterns(skillFolder: string): LoadedPatterns {
     }
     patterns.push(frontmatter);
   }
-  return { slugs, patterns, problems, shapeProblems };
+  return { patterns, problems, shapeProblems };
 }
 
 /**
@@ -117,8 +114,4 @@ function checkMapIsFresh(mapText: string, patterns: readonly PatternFrontmatter[
   if (line === undefined) return [{ file: MAP_FILE, message: MISSING_MARKERS_MESSAGE }];
   if (!canBuild || rebuildMap(mapText, patterns) === mapText) return [];
   return [{ file: MAP_FILE, line, message: "map out of date: run `npm run build:map` and commit the result" }];
-}
-
-function unknownPatternMessage(slug: string): string {
-  return `names pattern "${slug}", which has no folder under ${PATTERNS_FOLDER}/`;
 }

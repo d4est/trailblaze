@@ -1,4 +1,4 @@
-import { findNodes, parseMarkdown, type MarkdownNode } from "./markdown.ts";
+import { findNodes, parseMarkdown, startLine, textOf, type MarkdownNode } from "./markdown.ts";
 import type { Problem } from "./problem.ts";
 import type { SkillFile } from "./skill-folder.ts";
 
@@ -100,15 +100,6 @@ function faqTitlesListed(tree: MarkdownNode, faqHeading: MarkdownNode): string[]
     .filter((node) => node.type === "list")
     .flatMap((list) => list.children ?? [])
     .map(textOf);
-}
-
-function textOf(node: MarkdownNode): string {
-  if (node.type === "text" || node.type === "inlineCode") return node.value ?? "";
-  return (node.children ?? []).map(textOf).join("").trim();
-}
-
-function startLine(node: MarkdownNode): number {
-  return node.position?.start.line ?? 1;
 }
 
 function quoteAll(titles: readonly string[]): string {

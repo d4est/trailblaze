@@ -31,3 +31,35 @@ export function findNodes(tree: MarkdownNode, type: string): MarkdownNode[] {
   visit(tree);
   return found;
 }
+
+/** Gets the plain text of a node and everything inside it, markup dropped, trimmed at the outer level. */
+export function textOf(node: MarkdownNode): string {
+  if (node.type === "text" || node.type === "inlineCode") return node.value ?? "";
+  return (node.children ?? []).map(textOf).join("").trim();
+}
+
+/** Gets the 1-based line where a node starts in the text it was parsed from. */
+export function startLine(node: MarkdownNode): number {
+  return node.position?.start.line ?? 1;
+}
+
+/**
+ * Lists the anchor GitHub gives each heading of a syntax tree, which a link's `#` part names: lowercased,
+ * with every character but letters, accent marks, digits, spaces, hyphens and underscores dropped and each
+ * space turned into a hyphen, so "Smith 2001" becomes `smith-2001`. A heading whose anchor an earlier heading
+ * already has gets the first of `-1`, `-2` and so on that no earlier heading has, so every anchor of a file is
+ * distinct: "Notes", "Notes", "Notes 1" give `notes`, `notes-1`, `notes-1-1`.
+ */
+export function findHeadingAnchors(tree: MarkdownNode): string[] {
+  const takenAnchors = new Set<string>();
+  return findNodes(tree, "heading").map((heading) => {
+    const base = textOf(heading)
+      .toLowerCase()
+      .replace(/[^\p{L}\p{M}\p{N} _-]/gu, "")
+      .replace(/ /g, "-");
+    let anchor = base;
+    for (let suffix = 1; takenAnchors.has(anchor); suffix += 1) anchor = `${base}-${suffix}`;
+    takenAnchors.add(anchor);
+    return anchor;
+  });
+}
