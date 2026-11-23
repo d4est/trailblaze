@@ -12,7 +12,7 @@ import {
 } from "./support/skill-folder.ts";
 
 const GENERATED_FOR_HEXAGONAL_AND_LAYERED = `<!-- generated:start -->
-<!-- Built by \`npm run build:map\` from pattern frontmatter: edit the frontmatter, not this block. -->
+<!-- Built by \`npm run build:map\` from pattern frontmatter and stack files: edit those, not this block. -->
 
 ## Patterns by question
 
@@ -63,6 +63,12 @@ Patterns that sit inside another as a black box behind its interface.
 | Pattern | Nests in |
 | --- | --- |
 | [hexagonal](patterns/hexagonal/README.md) | [layered](patterns/layered/README.md) |
+
+## Common stacks
+
+Known-good combinations of patterns, at most one per question. Weigh each against the project's forces, as you would a pattern.
+
+No stack declared yet.
 <!-- generated:end -->`;
 
 const hexagonalAndLayered = {

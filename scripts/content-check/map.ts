@@ -1,5 +1,6 @@
 import { QUESTIONS, type PatternFrontmatter } from "./frontmatter.ts";
-import { PATTERNS_FOLDER } from "./skill-folder.ts";
+import { PATTERNS_FOLDER, STACKS_FOLDER } from "./skill-folder.ts";
+import type { Stack } from "./stacks.ts";
 
 /** The map's path in the skill folder. */
 export const MAP_FILE = "map.md";
@@ -37,17 +38,22 @@ export function lineOfGeneratedBlock(mapText: string): number | undefined {
  *
  * @param mapText - The map as committed.
  * @param patterns - Frontmatter of every pattern, which the block is built from.
+ * @param stacks - Every stack, listed in the block's "Common stacks" section.
  */
-export function rebuildMap(mapText: string, patterns: readonly PatternFrontmatter[]): string | undefined {
+export function rebuildMap(
+  mapText: string,
+  patterns: readonly PatternFrontmatter[],
+  stacks: readonly Stack[],
+): string | undefined {
   const block = findGeneratedBlock(mapText);
   if (!block) return undefined;
-  return mapText.slice(0, block.start) + renderGeneratedBlock(patterns) + mapText.slice(block.end);
+  return mapText.slice(0, block.start) + renderGeneratedBlock(patterns, stacks) + mapText.slice(block.end);
 }
 
-function renderGeneratedBlock(patterns: readonly PatternFrontmatter[]): string {
+function renderGeneratedBlock(patterns: readonly PatternFrontmatter[], stacks: readonly Stack[]): string {
   const sections = [
     START_MARKER,
-    "<!-- Built by `npm run build:map` from pattern frontmatter: edit the frontmatter, not this block. -->",
+    "<!-- Built by `npm run build:map` from pattern frontmatter and stack files: edit those, not this block. -->",
     "",
     "## Patterns by question",
     ...QUESTIONS.flatMap((question) => ["", `### ${question}`, "", ...questionTable(patterns.filter((p) => p.question === question))]),
@@ -63,6 +69,12 @@ function renderGeneratedBlock(patterns: readonly PatternFrontmatter[]): string {
     "Patterns that sit inside another as a black box behind its interface.",
     "",
     ...relationTable(patterns, "Nests in", (p) => p.nests_in),
+    "",
+    "## Common stacks",
+    "",
+    "Known-good combinations of patterns, at most one per question. Weigh each against the project's forces, as you would a pattern.",
+    "",
+    ...stackTable(stacks),
     END_MARKER,
   ];
   return sections.join("\n");
@@ -90,6 +102,21 @@ function relationTable(
     `| Pattern | ${heading} |`,
     "| --- | --- |",
     ...rows.map((p) => row([patternLink(p.id), related(p).map(patternLink).join(", ")])),
+  ];
+}
+
+function stackTable(stacks: readonly Stack[]): string[] {
+  if (stacks.length === 0) return ["No stack declared yet."];
+  return [
+    "| Stack | Patterns | Fits when |",
+    "| --- | --- | --- |",
+    ...stacks.map(({ slug, frontmatter }) => {
+      const patterns = QUESTIONS.flatMap((question) => {
+        const listed = frontmatter.patterns[question];
+        return listed === undefined ? [] : [`${question}: ${patternLink(listed)}`];
+      });
+      return row([`[${slug}](${STACKS_FOLDER}/${slug}.md)`, patterns.join("; "), frontmatter.fits_when.join("; ")]);
+    }),
   ];
 }
 

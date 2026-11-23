@@ -8,7 +8,7 @@ folder, such as [hexagonal](patterns/hexagonal/README.md), so `npm run check` ca
 -->
 
 <!-- generated:start -->
-<!-- Built by `npm run build:map` from pattern frontmatter: edit the frontmatter, not this block. -->
+<!-- Built by `npm run build:map` from pattern frontmatter and stack files: edit those, not this block. -->
 
 ## Patterns by question
 
@@ -51,4 +51,10 @@ None declared.
 Patterns that sit inside another as a black box behind its interface.
 
 None declared.
+
+## Common stacks
+
+Known-good combinations of patterns, at most one per question. Weigh each against the project's forces, as you would a pattern.
+
+No stack declared yet.
 <!-- generated:end -->

@@ -159,6 +159,17 @@ export function validPattern(slug: string, changes: Record<string, unknown> = {}
   };
 }
 
+/**
+ * Writes a stack file, valid when its frontmatter is.
+ *
+ * @param slug - The stack's file name, without `.md`.
+ * @param frontmatter - Its frontmatter fields; an `undefined` value leaves the field out.
+ */
+export function stackFile(slug: string, frontmatter: Record<string, unknown>): SkillFiles {
+  const fields = Object.fromEntries(Object.entries(frontmatter).filter(([, value]) => value !== undefined));
+  return { [`stacks/${slug}.md`]: `---\n${stringify(fields)}---\n\n# ${slug}\n\nWhy these patterns fit together.\n` };
+}
+
 /** What one run of a command printed and how it exited. */
 export interface CommandResult {
   exitCode: number;

@@ -7,6 +7,12 @@ export const PATTERNS_FOLDER = "patterns";
 /** The folder contributors copy to start a pattern; it is not a pattern itself. */
 export const TEMPLATE_FOLDER = "_template";
 
+/** Folder under the skill folder that holds one file per stack. */
+export const STACKS_FOLDER = "stacks";
+
+/** The stack file contributors copy to start a stack; it is not a stack itself. */
+export const STACK_TEMPLATE_FILE = "_template.md";
+
 /** Says that a slug names no pattern folder, wherever the slug was written. */
 export function unknownPatternMessage(slug: string): string {
   return `names pattern "${slug}", which has no folder under ${PATTERNS_FOLDER}/`;
