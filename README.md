@@ -15,6 +15,10 @@ As a Claude Code plugin, with every topic and managed updates:
 
 The skill then shows up as `trailblaze:patterns`.
 
+## Working on trailblaze
+
+Node 24 and npm. After cloning, run `npm ci` and `git config core.hooksPath .githooks`, so every commit first runs what CI runs: the type check, the tests and `npm run check`.
+
 ## Licenses
 
 - Content (everything under `skills/`: patterns, the map, stacks) and evals: [CC BY-SA 4.0](LICENSE-CONTENT).

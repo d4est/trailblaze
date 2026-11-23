@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Runs what CI runs, on the working tree, before each commit and each commit a fold replays.
+# Enable once per clone: git config core.hooksPath .githooks
+set -euo pipefail
+npm run -s typecheck
+# The reporter goes in NODE_OPTIONS: `npm test -- <flag>` puts the flag after the test files,
+# where node hands it to the tests instead of the runner.
+NODE_OPTIONS=--test-reporter=dot npm test --silent
+npm run -s check
