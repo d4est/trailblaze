@@ -1,0 +1,24 @@
+{
+  "name": "trailblaze",
+  "version": "0.0.0",
+  "description": "Sourced guidance for coding decisions, chosen by forces, open to correction.",
+  "private": true,
+  "type": "module",
+  "license": "MIT AND CC-BY-SA-4.0",
+  "repository": "github:d4est/trailblaze",
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "npm@11.19.1",
+  "scripts": {
+    "check": "node scripts/check.ts skills/patterns",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/**/*.test.ts\""
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "typescript": "^7.0.2",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  }
+}

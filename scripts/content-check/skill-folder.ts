@@ -1,0 +1,49 @@
+import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+
+/** Folder under the skill folder that holds one folder per pattern. */
+export const PATTERNS_FOLDER = "patterns";
+
+/** A file of the skill folder, read but not parsed. */
+interface SkillFile {
+  /** Path relative to the skill folder. */
+  path: string;
+  /** The file's text, or `undefined` when it does not exist. */
+  text: string | undefined;
+}
+
+/** A pattern folder and its README, before any parsing. */
+interface PatternFolder {
+  /** Folder name, which must equal the pattern's `id`. */
+  folder: string;
+  readme: SkillFile;
+}
+
+/**
+ * Reads every pattern folder of a skill folder, in folder-name order.
+ *
+ * @param skillFolder - Path of the folder holding the skill's `patterns/` folder.
+ */
+export function readPatternFolders(skillFolder: string): PatternFolder[] {
+  const patternsFolder = join(skillFolder, PATTERNS_FOLDER);
+  if (!existsSync(patternsFolder)) return [];
+  return readdirSync(patternsFolder, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort()
+    .map((folder) => ({
+      folder,
+      readme: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/README.md`),
+    }));
+}
+
+/**
+ * Reads one file of a skill folder.
+ *
+ * @param skillFolder - Path of the skill folder.
+ * @param path - The file's path relative to the skill folder.
+ */
+function readSkillFile(skillFolder: string, path: string): SkillFile {
+  const absolutePath = join(skillFolder, path);
+  return { path, text: existsSync(absolutePath) ? readFileSync(absolutePath, "utf8") : undefined };
+}
