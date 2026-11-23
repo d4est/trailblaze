@@ -2,7 +2,7 @@ import { remark } from "remark";
 import remarkGfm from "remark-gfm";
 
 /** The parts of a markdown syntax tree node the checks read. */
-interface MarkdownNode {
+export interface MarkdownNode {
   type: string;
   children?: MarkdownNode[];
   /** Text of `text`, `inlineCode`, `code` and `html` nodes. */

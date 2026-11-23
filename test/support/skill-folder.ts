@@ -62,24 +62,67 @@ export function validFrontmatter(slug: string): Record<string, unknown> {
 }
 
 /**
- * Writes a pattern README.
- *
- * @param frontmatter - Its frontmatter fields; an `undefined` value leaves the field out.
+ * The README sections the spec requires, in its order. Copied from the spec rather than imported, so
+ * the tests catch a change to the check's own list.
  */
-export function patternReadme(frontmatter: Record<string, unknown>): string {
-  const fields = Object.fromEntries(Object.entries(frontmatter).filter(([, value]) => value !== undefined));
-  return `---\n${stringify(fields)}---\n\n# ${String(frontmatter["id"])}\n`;
+export const README_SECTIONS = [
+  "TL;DR",
+  "Definition and core rule",
+  "Problem and forces",
+  "Enters when / Avoid when",
+  "Trade-offs",
+  "Combines with",
+  "Example",
+  "Enforcement",
+  "Common misreadings",
+  "Adopt / exit",
+  "FAQ",
+];
+
+/** FAQ questions of a valid fixture pattern, listed in its README and asked in its `faq.md`. */
+export const FAQ_TITLES = ["Is it worth it for a small app?", "How does it relate to `clean`?"];
+
+/** The shape of a fixture README body: its sections, in order, and the titles its FAQ section lists. */
+export interface ReadmeShape {
+  sections?: readonly string[];
+  faqTitles?: readonly string[];
 }
 
 /**
- * The README of one pattern, valid unless the arguments change that.
+ * Writes a pattern README.
+ *
+ * @param frontmatter - Its frontmatter fields; an `undefined` value leaves the field out.
+ * @param shape - Its sections and FAQ titles; by default every section in order and the FAQ titles above.
+ */
+export function patternReadme(frontmatter: Record<string, unknown>, shape: ReadmeShape = {}): string {
+  const { sections = README_SECTIONS, faqTitles = FAQ_TITLES } = shape;
+  const fields = Object.fromEntries(Object.entries(frontmatter).filter(([, value]) => value !== undefined));
+  const body = sections.map((section) =>
+    section === "FAQ" ? `## FAQ\n\n${faqTitles.map((title) => `- ${title}`).join("\n")}\n` : `## ${section}\n\nText.\n`,
+  );
+  return `---\n${stringify(fields)}---\n\n# ${String(frontmatter["id"])}\n\n${body.join("\n")}`;
+}
+
+/**
+ * Writes a `faq.md`.
+ *
+ * @param titles - The questions it asks, one level-2 heading each.
+ */
+export function faqFile(titles: readonly string[] = FAQ_TITLES): string {
+  return `# FAQ\n\n${titles.map((title) => `## ${title}\n\nAnswer.\n`).join("\n")}`;
+}
+
+/**
+ * The README and `faq.md` of one pattern, valid unless the arguments change that.
  *
  * @param slug - The pattern's folder name and id.
  * @param changes - Merged into its frontmatter; an `undefined` value removes the field.
+ * @param shape - The README's sections and FAQ titles.
  */
-export function validPattern(slug: string, changes: Record<string, unknown> = {}): SkillFiles {
+export function validPattern(slug: string, changes: Record<string, unknown> = {}, shape: ReadmeShape = {}): SkillFiles {
   return {
-    [`patterns/${slug}/README.md`]: patternReadme({ ...validFrontmatter(slug), ...changes }),
+    [`patterns/${slug}/README.md`]: patternReadme({ ...validFrontmatter(slug), ...changes }, shape),
+    [`patterns/${slug}/faq.md`]: faqFile(),
   };
 }
 

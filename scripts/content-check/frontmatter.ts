@@ -56,10 +56,14 @@ const patternFrontmatterSchema = z
 /** A pattern's frontmatter once it has passed the schema. */
 export type PatternFrontmatter = z.infer<typeof patternFrontmatterSchema>;
 
-/** A markdown file's YAML frontmatter, cut from the rest. */
+/** A markdown file cut into its YAML frontmatter and the markdown after it. */
 interface SplitMarkdown {
   /** The YAML between the `---` fences. */
   yamlText: string;
+  /** The markdown after the closing fence. */
+  body: string;
+  /** Number of lines before the body starts, to turn body line numbers into file line numbers. */
+  bodyLineOffset: number;
 }
 
 const FRONTMATTER = /^---\r?\n([\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/;
@@ -68,7 +72,12 @@ const FRONTMATTER = /^---\r?\n([\s\S]*?\r?\n)?---[ \t]*(?:\r?\n|$)/;
 export function splitFrontmatter(text: string): SplitMarkdown | undefined {
   const match = FRONTMATTER.exec(text);
   if (!match) return undefined;
-  return { yamlText: match[1] ?? "" };
+  const frontmatter = match[0];
+  return {
+    yamlText: match[1] ?? "",
+    body: text.slice(frontmatter.length),
+    bodyLineOffset: frontmatter.split("\n").length - 1,
+  };
 }
 
 /** Valid frontmatter with a way to locate its values, or every problem found in it. */
@@ -86,9 +95,10 @@ type ParsedFrontmatter =
  *
  * @param file - The README's path, named in each problem.
  * @param yamlText - The YAML between the README's frontmatter fences.
- * @param folder - The pattern's folder name, which its `id` must equal.
+ * @param folder - The pattern's folder name, which its `id` must equal; `undefined` for the template,
+ * whose `id` is a placeholder.
  */
-export function parsePatternFrontmatter(file: string, yamlText: string, folder: string): ParsedFrontmatter {
+export function parsePatternFrontmatter(file: string, yamlText: string, folder: string | undefined): ParsedFrontmatter {
   const lineCounter = new LineCounter();
   const document = parseDocument(yamlText, { lineCounter });
   const lineAt = (offset: number) => lineCounter.linePos(offset).line + 1;
@@ -109,7 +119,7 @@ export function parsePatternFrontmatter(file: string, yamlText: string, folder: 
   const id = typeof fields === "object" && fields !== null && "id" in fields ? fields.id : undefined;
   // Checked apart from the schema, so a wrong id shows in the same run as every other problem.
   const idProblems =
-    typeof id === "string" && id !== folder
+    folder !== undefined && typeof id === "string" && id !== folder
       ? [{ file, line: lineOf(["id"]), message: `field "id": "${id}" must equal its folder name "${folder}"` }]
       : [];
   const result = patternFrontmatterSchema.safeParse(fields);

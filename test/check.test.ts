@@ -24,8 +24,10 @@ test("a question that is not one of the seven fails, naming the file, line and f
 });
 
 test("an id that differs from its folder name fails", () => {
+  const misplaced = validPattern("ports-and-adapters");
   const skillFolder = writeSkillFolder({
-    "patterns/hexagonal/README.md": validPattern("ports-and-adapters")["patterns/ports-and-adapters/README.md"]!,
+    "patterns/hexagonal/README.md": misplaced["patterns/ports-and-adapters/README.md"]!,
+    "patterns/hexagonal/faq.md": misplaced["patterns/ports-and-adapters/faq.md"]!,
   });
 
   const result = runCheck(skillFolder);
@@ -42,6 +44,7 @@ test("a wrong id is reported together with the other frontmatter problems", () =
   const misplaced = validPattern("ports-and-adapters", { kind: "layer" });
   const skillFolder = writeSkillFolder({
     "patterns/hexagonal/README.md": misplaced["patterns/ports-and-adapters/README.md"]!,
+    "patterns/hexagonal/faq.md": misplaced["patterns/ports-and-adapters/faq.md"]!,
   });
 
   const result = runCheck(skillFolder);

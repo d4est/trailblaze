@@ -7,7 +7,8 @@ import {
   rebuildMap,
 } from "./map.ts";
 import type { Problem } from "./problem.ts";
-import { PATTERNS_FOLDER, readPatternFolders, readSkillFile, writeSkillFile } from "./skill-folder.ts";
+import { checkReadmeShape } from "./readme-shape.ts";
+import { PATTERNS_FOLDER, readPatternFolders, readSkillFile, TEMPLATE_FOLDER, writeSkillFile } from "./skill-folder.ts";
 
 export type { Problem } from "./problem.ts";
 
@@ -19,15 +20,20 @@ const MISSING_MAP: Problem = { file: MAP_FILE, message: "is missing" };
  * @param skillFolder - Path of the folder holding the skill's map and its `patterns/` folder.
  */
 export function checkSkillFolder(skillFolder: string): Problem[] {
-  const { slugs, patterns, problems } = loadPatterns(skillFolder);
+  const { slugs, patterns, problems, shapeProblems } = loadPatterns(skillFolder);
   const mapText = readSkillFile(skillFolder, MAP_FILE).text;
-  if (mapText === undefined) return [...problems, MISSING_MAP];
+  if (mapText === undefined) return [...problems, ...shapeProblems, MISSING_MAP];
 
   const mentionProblems = findHandWrittenMentions(mapText)
     .filter(({ slug }) => !slugs.has(slug))
     .map(({ slug, line }) => ({ file: MAP_FILE, line, message: unknownPatternMessage(slug) }));
 
-  return [...problems, ...mentionProblems, ...checkMapIsFresh(mapText, patterns, problems.length === 0)];
+  return [
+    ...problems,
+    ...shapeProblems,
+    ...mentionProblems,
+    ...checkMapIsFresh(mapText, patterns, problems.length === 0),
+  ];
 }
 
 /**
@@ -52,17 +58,20 @@ interface LoadedPatterns {
   /** Slug of every pattern folder, valid or not, so a broken pattern is not also reported as missing. */
   slugs: ReadonlySet<string>;
   patterns: PatternFrontmatter[];
-  /** Problems that stop the map from being built: missing READMEs and wrong frontmatter. */
+  /** Problems that stop the map from being built: missing READMEs and wrong frontmatter, the template's included. */
   problems: Problem[];
+  /** README shape and FAQ problems, the template's included, which the map does not depend on. */
+  shapeProblems: Problem[];
 }
 
 function loadPatterns(skillFolder: string): LoadedPatterns {
   const folders = readPatternFolders(skillFolder);
-  const slugs = new Set(folders.map(({ folder }) => folder));
+  const slugs = new Set(folders.map(({ folder }) => folder).filter((folder) => folder !== TEMPLATE_FOLDER));
   const patterns: PatternFrontmatter[] = [];
   const problems: Problem[] = [];
+  const shapeProblems: Problem[] = [];
 
-  for (const { folder, readme } of folders) {
+  for (const { folder, readme, faq } of folders) {
     if (readme.text === undefined) {
       problems.push({ file: `${PATTERNS_FOLDER}/${folder}`, message: "pattern folder has no README.md" });
       continue;
@@ -72,11 +81,18 @@ function loadPatterns(skillFolder: string): LoadedPatterns {
       problems.push({ file: readme.path, line: 1, message: "README.md must open with frontmatter between --- lines" });
       continue;
     }
-    const parsed = parsePatternFrontmatter(readme.path, split.yamlText, folder);
+    shapeProblems.push(
+      ...checkReadmeShape({ file: readme.path, body: split.body, bodyLineOffset: split.bodyLineOffset }, faq),
+    );
+
+    const isTemplate = folder === TEMPLATE_FOLDER;
+    const parsed = parsePatternFrontmatter(readme.path, split.yamlText, isTemplate ? undefined : folder);
     if (!parsed.frontmatter) {
       problems.push(...parsed.problems);
       continue;
     }
+    // The template keeps the frontmatter's shape, but it is not a pattern of the map.
+    if (isTemplate) continue;
 
     const { frontmatter, lineOf } = parsed;
     for (const field of ["conflicts_with", "nests_in", "pairs_with"] as const) {
@@ -88,7 +104,7 @@ function loadPatterns(skillFolder: string): LoadedPatterns {
     }
     patterns.push(frontmatter);
   }
-  return { slugs, patterns, problems };
+  return { slugs, patterns, problems, shapeProblems };
 }
 
 /**
