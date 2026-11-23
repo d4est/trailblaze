@@ -11,3 +11,7 @@ The five default labels: needs-triage, needs-info, ready-for-agent, ready-for-hu
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+### Session decisions
+
+Choices earlier sessions made that the next ones build on: `docs/decisions.md`. Read it before starting a ticket.
