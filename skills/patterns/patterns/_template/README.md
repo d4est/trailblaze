@@ -19,7 +19,7 @@ last_reviewed: 2026-11-23 # date of the last review, YYYY-MM-DD
 
 # Pattern name
 
-Every non-obvious claim below is a footnote to an entry in `sources.md`[^example].
+Every non-obvious claim below is a footnote linking to its entry in `sources.md`[^example].
 
 ## TL;DR
 
@@ -68,4 +68,4 @@ How to move a codebase into the pattern in small steps, and how to back out of i
 
 - Question one, worded exactly as its heading in faq.md?
 
-[^example]: Smith, *Example Title* (2001). See `sources.md`.
+[^example]: [Smith 2001](sources.md#smith-2001)

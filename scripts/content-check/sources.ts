@@ -1,0 +1,168 @@
+import { z } from "zod";
+import { findHeadingAnchors, findNodes, parseMarkdown, startLine, textOf, type MarkdownNode } from "./markdown.ts";
+import type { Problem } from "./problem.ts";
+import { describeSchemaIssues, oneOf } from "./schema.ts";
+import type { SkillFile } from "./skill-folder.ts";
+
+/** How a claim's source was checked (ADR-0002). */
+const SOURCE_STATUSES = ["verified", "secondary", "from-memory"] as const;
+
+type SourceStatus = (typeof SOURCE_STATUSES)[number];
+
+const ENTRIES_SECTION = "Entries";
+
+/** Longest quote, counted between its quote marks: quotes rely on fair use (ADR-0003), so they stay short. */
+const QUOTE_MAX_CHARACTERS = 300;
+
+const QUOTE_WITH_LOCATION = /^["“]([\s\S]+)["”]\s*\(.+\)$/;
+
+const required = z.string().min(1, "must not be empty");
+
+const sourceFieldsSchema = z.strictObject({
+  Author: required,
+  Title: required,
+  Year: z.string().regex(/^\d{4}$/, "must be a four-digit year"),
+  Link: z.url({ protocol: /^https?$/, error: "must be an http or https URL" }),
+  Quote: z
+    .string()
+    .regex(
+      QUOTE_WITH_LOCATION,
+      'must be a short verbatim quote in double quotes, then its location in parentheses, such as "…" (chapter 2, p. 14)',
+    )
+    .refine(
+      (quote) => (QUOTE_WITH_LOCATION.exec(quote)?.[1] ?? "").length <= QUOTE_MAX_CHARACTERS,
+      `must quote at most ${QUOTE_MAX_CHARACTERS} characters; quotes rely on fair use`,
+    ),
+  Status: oneOf(SOURCE_STATUSES),
+});
+
+/** One entry of a pattern's `sources.md`, as a footnote cites it. */
+interface SourceEntry {
+  /** The entry's heading, such as "Smith 2001". */
+  name: string;
+  /** `undefined` when the entry's status is missing or not a source status. */
+  status: SourceStatus | undefined;
+}
+
+/** The entries of a pattern's `sources.md`, and what is wrong with it. */
+export interface PatternSources {
+  /** Path of the `sources.md`, relative to the skill folder. */
+  path: string;
+  /** Whether the file does not exist, in which case it has no entries. */
+  isMissing: boolean;
+  /** Each entry by the anchor of its heading. */
+  entryByAnchor: ReadonlyMap<string, SourceEntry>;
+  /** The anchor of every heading of the file, entries and sections alike. */
+  headingAnchors: ReadonlySet<string>;
+  problems: Problem[];
+}
+
+/** A `**Field**: value` item of an entry's list. */
+interface SourceField {
+  name: string;
+  value: string;
+  line: number;
+}
+
+/**
+ * Reads the entries of a pattern's `sources.md`: each level-3 heading under its "Entries" section,
+ * followed by a list of `**Field**: value` items, and checks each entry's fields.
+ *
+ * @param sources - The pattern's `sources.md`.
+ */
+export function parseSources(sources: SkillFile): PatternSources {
+  const { path } = sources;
+  if (sources.text === undefined) {
+    return {
+      path,
+      isMissing: true,
+      entryByAnchor: new Map(),
+      headingAnchors: new Set(),
+      problems: [{ file: path, message: "is missing; every pattern lists its sources there" }],
+    };
+  }
+  const tree = parseMarkdown(sources.text);
+  const headings = findNodes(tree, "heading");
+  const anchors = findHeadingAnchors(tree);
+  const anchorOf = (heading: MarkdownNode) => anchors[headings.indexOf(heading)] ?? "";
+  const children = tree.children ?? [];
+  const start = children.findIndex((node) => isHeading(node, 2) && textOf(node) === ENTRIES_SECTION);
+  if (start === -1) {
+    return {
+      path,
+      isMissing: false,
+      entryByAnchor: new Map(),
+      headingAnchors: new Set(anchors),
+      problems: [{ file: path, message: `needs an "${ENTRIES_SECTION}" section with one ### heading per source` }],
+    };
+  }
+
+  const entryByAnchor = new Map<string, SourceEntry>();
+  const names = new Set<string>();
+  const problems: Problem[] = [];
+  const end = children.findIndex((node, index) => index > start && isHeading(node, 1, 2));
+  const section = children.slice(start + 1, end === -1 ? undefined : end);
+  section.forEach((node, index) => {
+    if (!isHeading(node, 3)) return;
+    const name = textOf(node);
+    const line = startLine(node);
+    const next = section.findIndex((later, laterIndex) => laterIndex > index && isHeading(later, 3));
+    const body = section.slice(index + 1, next === -1 ? undefined : next);
+    const fields = body.filter((part) => part.type === "list").flatMap((list) => list.children ?? []);
+
+    // GitHub would number the second anchor, but a reader of the footnote could not tell the two apart.
+    if (names.has(name)) {
+      problems.push({ file: path, line, message: `entry "${name}" appears twice; give each entry its own heading` });
+      return;
+    }
+    names.add(name);
+    const { status, problems: fieldProblems } = checkEntryFields(path, name, line, fields);
+    entryByAnchor.set(anchorOf(node), { name, status });
+    problems.push(...fieldProblems);
+  });
+  return { path, isMissing: false, entryByAnchor, headingAnchors: new Set(anchors), problems };
+}
+
+function checkEntryFields(
+  path: string,
+  name: string,
+  headingLine: number,
+  items: readonly MarkdownNode[],
+): { status: SourceStatus | undefined; problems: Problem[] } {
+  const problems: Problem[] = [];
+  const fields: SourceField[] = [];
+  for (const item of items) {
+    const field = readField(item);
+    if (field) fields.push(field);
+    else problems.push({ file: path, line: startLine(item), message: `entry "${name}": write each field as **Field**: value` });
+  }
+
+  const valueByName = Object.fromEntries(fields.map(({ name: field, value }) => [field, value]));
+  const result = sourceFieldsSchema.safeParse(valueByName);
+  if (!result.success) {
+    const schemaProblems = describeSchemaIssues(result.error.issues, {
+      file: path,
+      lineOf: ([field]) => fields.find(({ name: known }) => known === field)?.line ?? headingLine,
+      isPresent: ([field]) => String(field) in valueByName,
+      describeUnknownKey: ([field]) => `field "${String(field)}" is not a source field`,
+    });
+    problems.push(...schemaProblems.map((problem) => ({ ...problem, message: `entry "${name}": ${problem.message}` })));
+  }
+  const status = SOURCE_STATUSES.find((known) => known === valueByName["Status"]);
+  return { status, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) };
+}
+
+/** Reads a `**Field**: value` list item; `undefined` when the item has another shape. */
+function readField(item: MarkdownNode): SourceField | undefined {
+  const paragraph = item.children?.[0];
+  const [label, ...rest] = paragraph?.type === "paragraph" ? (paragraph.children ?? []) : [];
+  if (label?.type !== "strong") return undefined;
+  const parts = rest.filter((part) => !(part.type === "text" && /^:?\s*$/.test(part.value ?? "")));
+  const onlyLink = parts.length === 1 && parts[0]!.type === "link" ? parts[0]!.url : undefined;
+  const value = onlyLink ?? rest.map(textOf).join("").replace(/^:\s*/, "").trim();
+  return { name: textOf(label), value, line: startLine(item) };
+}
+
+function isHeading(node: MarkdownNode, ...depths: number[]): boolean {
+  return node.type === "heading" && depths.includes(node.depth ?? 0);
+}

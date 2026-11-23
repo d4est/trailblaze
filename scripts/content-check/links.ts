@@ -50,7 +50,7 @@ export function checkRelativeLinks(skillFolder: string, files: readonly Markdown
  * @param fromFile - Path of the file holding the link, relative to the skill folder.
  * @param url - The link's target as written.
  */
-function resolveLink(fromFile: string, url: string): LinkTarget | undefined {
+export function resolveLink(fromFile: string, url: string): LinkTarget | undefined {
   if (url === "" || NOT_A_FILE.test(url) || url.startsWith("/")) return undefined;
   const [pathAndQuery = "", anchor] = url.split("#", 2);
   const path = safeDecode(pathAndQuery.replace(/\?.*$/, ""));

@@ -112,8 +112,40 @@ export function faqFile(titles: readonly string[] = FAQ_TITLES): string {
   return `# FAQ\n\n${titles.map((title) => `## ${title}\n\nAnswer.\n`).join("\n")}`;
 }
 
+/** Fields of a source entry that passes the check, in the order the template writes them. */
+export function validSourceFields(): Record<string, string> {
+  return {
+    Author: "Jane Smith",
+    Title: "Example Title",
+    Year: "2001",
+    Link: "https://example.org/example-title",
+    Quote: '"A short verbatim quote that grounds the claim." (chapter 2, p. 14)',
+    Status: "verified",
+  };
+}
+
 /**
- * The README and `faq.md` of one pattern, valid unless the arguments change that.
+ * Writes one entry of a `sources.md`: a level-3 heading and a `**Field**: value` list.
+ *
+ * @param name - The heading, whose anchor footnotes link to, such as `smith-2001` for "Smith 2001".
+ * @param changes - Merged into the valid fields; an `undefined` value leaves the field out.
+ */
+export function sourceEntry(name: string, changes: Record<string, string | undefined> = {}): string {
+  const fields = Object.entries({ ...validSourceFields(), ...changes }).filter(([, value]) => value !== undefined);
+  return `### ${name}\n\n${fields.map(([field, value]) => `- **${field}**: ${value}`).join("\n")}\n`;
+}
+
+/**
+ * Writes a `sources.md`.
+ *
+ * @param entries - Its entries, each written by the source entry helper; by default one valid entry, "Smith 2001".
+ */
+export function sourcesFile(entries: readonly string[] = [sourceEntry("Smith 2001")]): string {
+  return `# Sources\n\n## Entries\n\n${entries.join("\n")}\n## Disagreements\n\nNone yet.\n`;
+}
+
+/**
+ * Writes the README, `faq.md` and `sources.md` of one pattern, valid unless the arguments change that.
  *
  * @param slug - The pattern's folder name and id.
  * @param changes - Merged into its frontmatter; an `undefined` value removes the field.
@@ -123,6 +155,7 @@ export function validPattern(slug: string, changes: Record<string, unknown> = {}
   return {
     [`patterns/${slug}/README.md`]: patternReadme({ ...validFrontmatter(slug), ...changes }, shape),
     [`patterns/${slug}/faq.md`]: faqFile(),
+    [`patterns/${slug}/sources.md`]: sourcesFile(),
   };
 }
 

@@ -10,6 +10,7 @@ import {
   readFixtureFile,
   runBuildMap,
   runCheck,
+  sourcesFile,
   validFrontmatter,
   validPattern,
   writeSkillFolder,
@@ -67,7 +68,8 @@ test("FAQ titles that differ from the faq.md headings fail", () => {
 });
 
 test("a pattern without faq.md fails", () => {
-  const skillFolder = writeSkillFolder({ [README]: validPattern("hexagonal")[README]! });
+  const { "patterns/hexagonal/faq.md": _, ...withoutFaq } = validPattern("hexagonal");
+  const skillFolder = writeSkillFolder(withoutFaq);
 
   const result = runCheck(skillFolder);
 
@@ -81,7 +83,7 @@ test("headings inside code blocks are not taken for sections or FAQ questions", 
     "## Example\n\n```md\n## Trade-offs\n```\n",
   );
   const faq = `${faqFile()}\n\`\`\`md\n## Not a question?\n\`\`\`\n`;
-  const skillFolder = writeSkillFolder({ [README]: readme, "patterns/hexagonal/faq.md": faq });
+  const skillFolder = writeSkillFolder({ ...validPattern("hexagonal"), [README]: readme, "patterns/hexagonal/faq.md": faq });
 
   const result = runCheck(skillFolder);
 
@@ -106,6 +108,7 @@ test("a template whose README drifts from the section order fails", () => {
   const skillFolder = writeSkillFolder({
     "patterns/_template/README.md": patternReadme(validFrontmatter("slug"), { sections: README_SECTIONS.slice(1) }),
     "patterns/_template/faq.md": faqFile(),
+    "patterns/_template/sources.md": sourcesFile(),
   });
 
   const result = runCheck(skillFolder);
@@ -119,6 +122,7 @@ test("a template whose frontmatter loses or misspells a field fails", () => {
   const skillFolder = writeSkillFolder({
     "patterns/_template/README.md": patternReadme({ ...validFrontmatter("slug"), scale: undefined, scal: "one codebase" }),
     "patterns/_template/faq.md": faqFile(),
+    "patterns/_template/sources.md": sourcesFile(),
   });
 
   const result = runCheck(skillFolder);

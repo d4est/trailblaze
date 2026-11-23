@@ -11,6 +11,8 @@ export interface MarkdownNode {
   url?: string;
   /** Level of `heading` nodes, 1 to 6. */
   depth?: number;
+  /** Label of `footnoteReference` and `footnoteDefinition` nodes, as written between `[^` and `]`. */
+  label?: string;
   position?: { start: { line: number; offset?: number }; end: { line: number; offset?: number } };
 }
 
@@ -30,6 +32,15 @@ export function findNodes(tree: MarkdownNode, type: string): MarkdownNode[] {
   };
   visit(tree);
   return found;
+}
+
+/** A markdown file's text after any frontmatter, and the file it came from. */
+export interface MarkdownBody {
+  /** Path of the file, relative to the skill folder. */
+  file: string;
+  body: string;
+  /** Lines of frontmatter before the body, added to body line numbers. */
+  bodyLineOffset: number;
 }
 
 /** Gets the plain text of a node and everything inside it, markup dropped, trimmed at the outer level. */

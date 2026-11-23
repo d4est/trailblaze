@@ -1,3 +1,4 @@
+import { checkCitations } from "./citations.ts";
 import { parsePatternFrontmatter, splitFrontmatter, type PatternFrontmatter } from "./frontmatter.ts";
 import { checkRelativeLinks } from "./links.ts";
 import { lineOfGeneratedBlock, MAP_FILE, MISSING_MARKERS_MESSAGE, rebuildMap } from "./map.ts";
@@ -23,12 +24,13 @@ const MISSING_MAP: Problem = { file: MAP_FILE, message: "is missing" };
  * @param skillFolder - Path of the folder holding the skill's map and its `patterns/` folder.
  */
 export function checkSkillFolder(skillFolder: string): Problem[] {
-  const { patterns, problems, shapeProblems } = loadPatterns(skillFolder);
+  const { patterns, problems, shapeProblems, citationProblems } = loadPatterns(skillFolder);
   const linkProblems = checkRelativeLinks(skillFolder, readMarkdownFiles(skillFolder));
   const mapText = readSkillFile(skillFolder, MAP_FILE).text;
   return [
     ...problems,
     ...shapeProblems,
+    ...citationProblems,
     ...linkProblems,
     ...(mapText === undefined ? [MISSING_MAP] : checkMapIsFresh(mapText, patterns, problems.length === 0)),
   ];
@@ -58,6 +60,8 @@ interface LoadedPatterns {
   problems: Problem[];
   /** README shape and FAQ problems, the template's included, which the map does not depend on. */
   shapeProblems: Problem[];
+  /** Footnote and source problems, the template's included, which the map does not depend on. */
+  citationProblems: Problem[];
 }
 
 function loadPatterns(skillFolder: string): LoadedPatterns {
@@ -67,8 +71,9 @@ function loadPatterns(skillFolder: string): LoadedPatterns {
   const patterns: PatternFrontmatter[] = [];
   const problems: Problem[] = [];
   const shapeProblems: Problem[] = [];
+  const citationProblems: Problem[] = [];
 
-  for (const { folder, readme, faq } of folders) {
+  for (const { folder, readme, faq, history, sources } of folders) {
     if (readme.text === undefined) {
       problems.push({ file: `${PATTERNS_FOLDER}/${folder}`, message: "pattern folder has no README.md" });
       continue;
@@ -78,12 +83,11 @@ function loadPatterns(skillFolder: string): LoadedPatterns {
       problems.push({ file: readme.path, line: 1, message: "README.md must open with frontmatter between --- lines" });
       continue;
     }
-    shapeProblems.push(
-      ...checkReadmeShape({ file: readme.path, body: split.body, bodyLineOffset: split.bodyLineOffset }, faq),
-    );
-
     const isTemplate = folder === TEMPLATE_FOLDER;
     const parsed = parsePatternFrontmatter(readme.path, split.yamlText, isTemplate ? undefined : folder);
+    const readmeBody = { file: readme.path, body: split.body, bodyLineOffset: split.bodyLineOffset };
+    shapeProblems.push(...checkReadmeShape(readmeBody, faq));
+    citationProblems.push(...checkCitations({ readme: readmeBody, history, faq, sources }, parsed.frontmatter?.status === "reviewed"));
     if (!parsed.frontmatter) {
       problems.push(...parsed.problems);
       continue;
@@ -101,7 +105,7 @@ function loadPatterns(skillFolder: string): LoadedPatterns {
     }
     patterns.push(frontmatter);
   }
-  return { patterns, problems, shapeProblems };
+  return { patterns, problems, shapeProblems, citationProblems };
 }
 
 /**

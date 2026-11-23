@@ -1,4 +1,4 @@
-import { findNodes, parseMarkdown, startLine, textOf, type MarkdownNode } from "./markdown.ts";
+import { findNodes, parseMarkdown, startLine, textOf, type MarkdownBody, type MarkdownNode } from "./markdown.ts";
 import type { Problem } from "./problem.ts";
 import type { SkillFile } from "./skill-folder.ts";
 
@@ -19,14 +19,6 @@ const README_SECTIONS = [
 
 const FAQ_SECTION = "FAQ";
 
-/** A README body after its frontmatter, and the file it came from. */
-interface ReadmeBody {
-  file: string;
-  body: string;
-  /** Lines of frontmatter before the body, added to body line numbers. */
-  bodyLineOffset: number;
-}
-
 /**
  * Checks that a README's level-2 sections are exactly the spec's, in order, and that its FAQ section
  * lists exactly the level-2 question headings of `faq.md`, in the same order.
@@ -34,7 +26,7 @@ interface ReadmeBody {
  * @param readme - The README body after its frontmatter.
  * @param faq - The pattern's `faq.md`.
  */
-export function checkReadmeShape(readme: ReadmeBody, faq: SkillFile): Problem[] {
+export function checkReadmeShape(readme: MarkdownBody, faq: SkillFile): Problem[] {
   const tree = parseMarkdown(readme.body);
   const sections = sectionHeadings(tree).map((heading) => ({
     title: textOf(heading),

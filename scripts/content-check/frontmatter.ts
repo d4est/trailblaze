@@ -1,6 +1,7 @@
 import { isMap, isScalar, LineCounter, parseDocument, type Document } from "yaml";
 import { z } from "zod";
 import type { Problem } from "./problem.ts";
+import { describeSchemaIssues, oneOf } from "./schema.ts";
 
 /** The seven questions the map routes by, in map order (ADR-0001). */
 export const QUESTIONS = [
@@ -15,11 +16,6 @@ export const QUESTIONS = [
 
 const KINDS = ["style", "pattern", "design"] as const;
 const PATTERN_STATUSES = ["draft", "reviewed"] as const;
-
-/** A schema accepting one of the given values, whose error lists them all. */
-function oneOf<const Values extends readonly [string, ...string[]]>(values: Values) {
-  return z.enum(values, { error: `must be one of ${values.join(", ")}` });
-}
 
 const slug = z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, "must be a kebab-case pattern slug");
 const question = oneOf(QUESTIONS);
@@ -126,28 +122,18 @@ export function parsePatternFrontmatter(file: string, yamlText: string, folder: 
   if (!result.success || idProblems.length > 0) {
     const schemaProblems = result.success
       ? []
-      : result.error.issues.flatMap((issue) => describeIssue(file, document, lineAt, issue));
+      : describeSchemaIssues(result.error.issues, {
+          file,
+          lineOf,
+          isPresent: (path) => document.getIn(path) !== undefined || document.hasIn(path),
+          describeUnknownKey: (path) => `field "${String(path.at(-1))}" is not a pattern field`,
+        });
     return { frontmatter: undefined, problems: [...idProblems, ...schemaProblems] };
   }
   return { frontmatter: result.data, lineOf };
 }
 
 type LineAt = (offset: number) => number;
-
-function describeIssue(file: string, document: Document, lineAt: LineAt, issue: z.core.$ZodIssue): Problem[] {
-  if (issue.code === "unrecognized_keys") {
-    return issue.keys.map((key) => ({
-      file,
-      line: lineOfPath(document, lineAt, [...issue.path, key]),
-      message: `field "${key}" is not a pattern field`,
-    }));
-  }
-  const field = issue.path.join(".");
-  if (issue.path.length > 0 && document.getIn(issue.path) === undefined && !document.hasIn(issue.path)) {
-    return [{ file, line: 1, message: `field "${field}" is missing` }];
-  }
-  return [{ file, line: lineOfPath(document, lineAt, issue.path), message: `field "${field}": ${issue.message}` }];
-}
 
 /** The README line of the value at a field path, falling back to its key, then to the opening fence. */
 function lineOfPath(document: Document, lineAt: LineAt, path: readonly PropertyKey[]): number {

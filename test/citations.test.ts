@@ -1,0 +1,212 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { test } from "node:test";
+import {
+  faqFile,
+  runCheck,
+  sourceEntry,
+  sourcesFile,
+  validPattern,
+  writeSkillFolder,
+  type SkillFiles,
+} from "./support/skill-folder.ts";
+
+const README = "patterns/hexagonal/README.md";
+const REPO_TEMPLATE = resolve(import.meta.dirname, "../skills/patterns/patterns/_template");
+const SOURCES = "patterns/hexagonal/sources.md";
+
+/**
+ * Builds the hexagonal fixture with its TL;DR text replaced, so a claim sits on README line 24.
+ *
+ * @param tldr - Markdown put in place of the TL;DR text, footnotes included.
+ * @param changes - Merged into its frontmatter.
+ * @param files - Files added or replaced, such as its `sources.md`.
+ */
+function hexagonalClaiming(tldr: string, changes: Record<string, unknown> = {}, files: SkillFiles = {}): SkillFiles {
+  const pattern = validPattern("hexagonal", changes);
+  return { ...pattern, [README]: pattern[README]!.replace("## TL;DR\n\nText.\n", `## TL;DR\n\n${tldr}\n`), ...files };
+}
+
+const CITED_CLAIM = "The core imports no adapter.[^core]\n\n[^core]: [Smith 2001](sources.md#smith-2001), p. 14.";
+
+test("claims in README, history and FAQ footnoted to entries of sources.md pass, even when reviewed", () => {
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming(CITED_CLAIM, { status: "reviewed" }, {
+      "patterns/hexagonal/history.md": "# History\n\nNamed in 2005.[^1]\n\n[^1]: [Cockburn 2005](./sources.md#cockburn-2005)\n",
+      "patterns/hexagonal/faq.md": faqFile().replace("Answer.", "Yes.[^a] Twice.[^a]\n\n[^a]: [Smith 2001](sources.md#smith-2001)"),
+      [SOURCES]: sourcesFile([sourceEntry("Smith 2001"), sourceEntry("Cockburn 2005", { Status: "secondary" })]),
+    }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, "");
+  assert.equal(result.exitCode, 0);
+});
+
+test("a footnote with no definition fails with file and footnote label", () => {
+  const skillFolder = writeSkillFolder(hexagonalClaiming("The core imports no adapter.[^core]"));
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, `${README}:24: footnote [^core] has no definition\n`);
+  assert.equal(result.exitCode, 1);
+});
+
+test("a footnote that does not link to sources.md fails", () => {
+  const skillFolder = writeSkillFolder(hexagonalClaiming("A claim.[^1]\n\n[^1]: Smith, *Example Title* (2001)."));
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(
+    result.stdout,
+    `${README}:26: footnote [^1] must link to its entry in sources.md, such as [Smith 2001](sources.md#smith-2001)\n`,
+  );
+  assert.equal(result.exitCode, 1);
+});
+
+test("a footnote linking to a heading of sources.md that is no entry fails, and so does one to no heading", () => {
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming("A claim.[^1] Another.[^2]\n\n[^1]: [Disagreements](sources.md#disagreements)\n\n[^2]: [Smyth 2001](sources.md#smyth-2001)"),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(
+    result.stdout,
+    [
+      `${README}:26: footnote [^1] links to "sources.md#disagreements", which is no entry of sources.md`,
+      `${README}:28: link "sources.md#smyth-2001" names no heading of sources.md`,
+      "",
+    ].join("\n"),
+  );
+  assert.equal(result.exitCode, 1);
+});
+
+test("footnote marks inside code are not footnotes", () => {
+  const skillFolder = writeSkillFolder(hexagonalClaiming("Write a claim as `text[^1]`.\n\n```md\nA claim.[^2]\n```"));
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, "");
+  assert.equal(result.exitCode, 0);
+});
+
+test("a reviewed pattern citing a from-memory source fails; the same pattern as draft passes", () => {
+  const fromMemory = { [SOURCES]: sourcesFile([sourceEntry("Smith 2001", { Status: "from-memory" })]) };
+  const reviewed = writeSkillFolder(hexagonalClaiming(CITED_CLAIM, { status: "reviewed" }, fromMemory));
+  const draft = writeSkillFolder(hexagonalClaiming(CITED_CLAIM, { status: "draft" }, fromMemory));
+
+  const reviewedResult = runCheck(reviewed);
+  const draftResult = runCheck(draft);
+
+  assert.equal(
+    reviewedResult.stdout,
+    `${README}:26: footnote [^core] cites "Smith 2001", whose source status is from-memory; a reviewed pattern cites only verified or secondary sources\n`,
+  );
+  assert.equal(reviewedResult.exitCode, 1);
+  assert.equal(draftResult.stdout, "");
+  assert.equal(draftResult.exitCode, 0);
+});
+
+test("a source entry missing a field, with an unknown field, or with an unknown status fails", () => {
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming("Text.", {}, {
+      [SOURCES]: sourcesFile([
+        sourceEntry("Smith 2001", { Quote: undefined, Publisher: "Acme" }),
+        sourceEntry("Jones 2010", { Status: "checked" }),
+      ]),
+    }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(
+    result.stdout,
+    [
+      `${SOURCES}:5: entry "Smith 2001": field "Quote" is missing`,
+      `${SOURCES}:12: entry "Smith 2001": field "Publisher" is not a source field`,
+      `${SOURCES}:21: entry "Jones 2010": field "Status": must be one of verified, secondary, from-memory`,
+      "",
+    ].join("\n"),
+  );
+  assert.equal(result.exitCode, 1);
+});
+
+test("a quote longer than fair use allows fails", () => {
+  const long = `"${"word ".repeat(61).trim()}" (chapter 2)`;
+  const skillFolder = writeSkillFolder(hexagonalClaiming("Text.", {}, { [SOURCES]: sourcesFile([sourceEntry("Smith 2001", { Quote: long })]) }));
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(
+    result.stdout,
+    `${SOURCES}:11: entry "Smith 2001": field "Quote": must quote at most 300 characters; quotes rely on fair use\n`,
+  );
+  assert.equal(result.exitCode, 1);
+});
+
+test("a source entry with a malformed year, link or quote fails", () => {
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming("Text.", {}, {
+      [SOURCES]: sourcesFile([sourceEntry("Smith 2001", { Year: "circa 2001", Link: "example.org", Quote: "A quote without its location." })]),
+    }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(
+    result.stdout,
+    [
+      `${SOURCES}:9: entry "Smith 2001": field "Year": must be a four-digit year`,
+      `${SOURCES}:10: entry "Smith 2001": field "Link": must be an http or https URL`,
+      `${SOURCES}:11: entry "Smith 2001": field "Quote": must be a short verbatim quote in double quotes, then its location in parentheses, such as "…" (chapter 2, p. 14)`,
+      "",
+    ].join("\n"),
+  );
+  assert.equal(result.exitCode, 1);
+});
+
+test("two entries with one heading fail, since a footnote could not tell them apart", () => {
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming("Text.", {}, { [SOURCES]: sourcesFile([sourceEntry("Smith 2001"), sourceEntry("Smith 2001")]) }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, `${SOURCES}:14: entry "Smith 2001" appears twice; give each entry its own heading\n`);
+  assert.equal(result.exitCode, 1);
+});
+
+test("a sources.md without an Entries section, or a pattern without sources.md, fails", () => {
+  const noEntries = writeSkillFolder(hexagonalClaiming("Text.", {}, { [SOURCES]: "# Sources\n\n### Smith 2001\n" }));
+  const { [SOURCES]: _, ...withoutSources } = hexagonalClaiming("Text.");
+  const missing = writeSkillFolder(withoutSources);
+
+  const noEntriesResult = runCheck(noEntries);
+  const missingResult = runCheck(missing);
+
+  assert.equal(noEntriesResult.stdout, `${SOURCES}: needs an "Entries" section with one ### heading per source\n`);
+  assert.equal(noEntriesResult.exitCode, 1);
+  assert.equal(missingResult.stdout, `${SOURCES}: is missing; every pattern lists its sources there\n`);
+  assert.equal(missingResult.exitCode, 1);
+});
+
+test("the template's sources.md shows a valid entry, cited from its README, and a Disagreements section", () => {
+  const template = (file: string) => readFileSync(resolve(REPO_TEMPLATE, file), "utf8");
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming("Text.", {}, {
+      [README]: template("README.md").replace("id: slug", "id: hexagonal"),
+      [SOURCES]: template("sources.md"),
+      "patterns/hexagonal/faq.md": template("faq.md"),
+    }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.match(template("README.md"), /\[\^example\]: \[Smith 2001\]\(sources\.md#smith-2001\)/);
+  assert.match(template("sources.md"), /^## Disagreements$/m);
+  assert.equal(result.stdout, "");
+  assert.equal(result.exitCode, 0);
+});

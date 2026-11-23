@@ -27,12 +27,14 @@ export interface MarkdownFile {
   text: string;
 }
 
-/** A pattern folder and its README and FAQ, before any parsing. */
+/** A pattern folder and its markdown files, before any parsing. */
 interface PatternFolder {
   /** Folder name, which must equal the pattern's `id`. */
   folder: string;
   readme: SkillFile;
   faq: SkillFile;
+  history: SkillFile;
+  sources: SkillFile;
 }
 
 /**
@@ -51,6 +53,8 @@ export function readPatternFolders(skillFolder: string): PatternFolder[] {
       folder,
       readme: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/README.md`),
       faq: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/faq.md`),
+      history: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/history.md`),
+      sources: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/sources.md`),
     }));
 }
 
