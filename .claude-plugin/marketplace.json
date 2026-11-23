@@ -1,0 +1,16 @@
+{
+  "name": "trailblaze",
+  "owner": {
+    "name": "Lam Tran"
+  },
+  "metadata": {
+    "description": "Sourced guidance for coding decisions, chosen by forces, open to correction."
+  },
+  "plugins": [
+    {
+      "name": "trailblaze",
+      "source": "./",
+      "description": "Sourced guidance for coding decisions, chosen by forces, open to correction. First topic: architecture and design patterns."
+    }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "trailblaze",
+  "version": "0.0.0",
+  "description": "Sourced guidance for coding decisions, chosen by forces, open to correction. First topic: architecture and design patterns.",
+  "author": {
+    "name": "Lam Tran"
+  },
+  "repository": "https://github.com/d4est/trailblaze",
+  "license": "MIT AND CC-BY-SA-4.0",
+  "keywords": ["architecture", "design-patterns", "decision", "sources"],
+  "skills": ["./skills/patterns"]
+}
