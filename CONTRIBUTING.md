@@ -31,6 +31,8 @@ Everything the skill reads lives in [`skills/patterns/`](skills/patterns/):
 - `stacks/<slug>.md`: one file per stack, naming at least two patterns, each under its own primary question, and the forces under which they fit together. Start from a copy of `stacks/_template.md`.
 - `combine.md`: the rules R1–R7 a combination of patterns must pass, the principles every boundary must pass, and how to compose a stack. Its claims cite the skill folder's own `sources.md`, in the same format as a pattern's.
 
+Name a section of another file as a link to its heading's anchor, such as `[Composing a stack](combine.md#composing-a-stack)`, so `npm run check` fails when the heading is renamed or removed.
+
 The README sections are fixed, in this order: TL;DR, Definition and core rule, Problem and forces, Enters when / Avoid when, Trade-offs, Combines with, Example, Enforcement, Common misreadings, Adopt / exit, FAQ. The FAQ section lists the `faq.md` headings, in the same order. An answer that would change the choice goes in *Enters when / Avoid when*, *Trade-offs* or *Common misreadings*, never in the FAQ, where an agent may not read it.
 
 After changing frontmatter or a stack, rebuild the map and commit the result:
