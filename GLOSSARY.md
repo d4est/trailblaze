@@ -21,7 +21,7 @@ A second-level map reached from one question of the map, routing by finer proble
 _Avoid_: Child map, nested index
 
 **Stack**:
-A set of patterns, at most one per question per place, that together describe one system (e.g. microservices + event-driven + hexagonal).
+A set of patterns, at most one per question, that together describe one place: one deployable, one service or one codebase (e.g. microservices + event-driven + hexagonal). A place that answers a question differently is its own stack.
 _Avoid_: Combo, blend, hybrid architecture
 
 **Force**:
@@ -41,7 +41,7 @@ The router file an agent reads first to pick candidate patterns for a design que
 _Avoid_: Index, catalog, router (for the file)
 
 **Claim**:
-A non-obvious statement in a pattern's guidance, each footnoted to a source.
+A non-obvious statement in a pattern's guidance or in `combine.md`, each footnoted to a source.
 _Avoid_: Fact, assertion
 
 **Source status**:

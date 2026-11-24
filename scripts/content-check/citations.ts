@@ -2,41 +2,40 @@ import { resolveLink } from "./links.ts";
 import { findNodes, parseMarkdown, startLine, type MarkdownBody } from "./markdown.ts";
 import type { Problem } from "./problem.ts";
 import type { SkillFile } from "./skill-folder.ts";
-import { parseSources, type PatternSources } from "./sources.ts";
+import { parseSources, type SourcesFile } from "./sources.ts";
 
 /** A footnote mark as written, `[^label]`, left as plain text when nothing defines it. */
 const FOOTNOTE_MARK = /\[\^([^\]\s]+)\]/g;
 
-/** The files of one pattern whose claims are footnoted, and its `sources.md`. */
-interface PatternCitations {
-  /** Its README body, after the frontmatter. */
-  readme: MarkdownBody;
-  history: SkillFile;
-  faq: SkillFile;
+/** Files whose claims are footnoted, and the `sources.md` beside them that their footnotes cite. */
+interface Citations {
+  /** The files holding the claims, as a body or whole; a file that does not exist holds none. */
+  claimFiles: readonly (MarkdownBody | SkillFile)[];
   sources: SkillFile;
+  /** Whether the files belong to a `reviewed` pattern, which allows only `verified` or `secondary` sources. */
+  isReviewed: boolean;
 }
 
 /**
- * Checks that every claim of a pattern traces to its sources (ADR-0002): each footnote in its
- * README, `history.md` and `faq.md` has a definition linking to an entry of its `sources.md`, and
- * each entry holds the fields a reader needs to check the claim. Footnote marks inside code are
- * not footnotes.
+ * Checks that every claim traces to its sources (ADR-0002): each footnote in the given files has a
+ * definition linking to an entry of the `sources.md` beside them, and each entry holds the fields a
+ * reader needs to check the claim. Footnote marks inside code are not footnotes.
  *
- * @param pattern - The pattern's files; a missing `history.md` holds no claims.
- * @param isReviewed - Whether the pattern's status is `reviewed`, which allows only `verified` or
- * `secondary` sources.
+ * @param citations - A pattern's README body, `history.md` and `faq.md` with its `sources.md`, or
+ * `combine.md` with the skill folder's `sources.md`.
  */
-export function checkCitations(pattern: PatternCitations, isReviewed: boolean): Problem[] {
-  const sources = parseSources(pattern.sources);
-  const bodies = [pattern.readme, ...[pattern.history, pattern.faq].flatMap(wholeFile)];
+export function checkCitations({ claimFiles, sources: sourcesFile, isReviewed }: Citations): Problem[] {
+  const sources = parseSources(sourcesFile);
+  const bodies = claimFiles.flatMap(bodiesOf);
   return [...sources.problems, ...bodies.flatMap((body) => checkFootnotes(body, sources, isReviewed))];
 }
 
-function wholeFile({ path, text }: SkillFile): MarkdownBody[] {
-  return text === undefined ? [] : [{ file: path, body: text, bodyLineOffset: 0 }];
+function bodiesOf(file: MarkdownBody | SkillFile): MarkdownBody[] {
+  if ("body" in file) return [file];
+  return file.text === undefined ? [] : [{ file: file.path, body: file.text, bodyLineOffset: 0 }];
 }
 
-function checkFootnotes(markdown: MarkdownBody, sources: PatternSources, isReviewed: boolean): Problem[] {
+function checkFootnotes(markdown: MarkdownBody, sources: SourcesFile, isReviewed: boolean): Problem[] {
   const tree = parseMarkdown(markdown.body);
   const at = (line: number) => ({ file: markdown.file, line: line + markdown.bodyLineOffset });
 

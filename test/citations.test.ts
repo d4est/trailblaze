@@ -189,7 +189,7 @@ test("a sources.md without an Entries section, or a pattern without sources.md, 
 
   assert.equal(noEntriesResult.stdout, `${SOURCES}: needs an "Entries" section with one ### heading per source\n`);
   assert.equal(noEntriesResult.exitCode, 1);
-  assert.equal(missingResult.stdout, `${SOURCES}: is missing; every pattern lists its sources there\n`);
+  assert.equal(missingResult.stdout, `${SOURCES}: is missing; the claims of its folder cite their sources there\n`);
   assert.equal(missingResult.exitCode, 1);
 });
 

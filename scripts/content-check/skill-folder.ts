@@ -13,6 +13,12 @@ export const STACKS_FOLDER = "stacks";
 /** The stack file contributors copy to start a stack; it is not a stack itself. */
 export const STACK_TEMPLATE_FILE = "_template.md";
 
+/** The rules for combining patterns, whose claims cite the skill folder's own sources file. */
+export const COMBINE_FILE = "combine.md";
+
+/** The sources file that the claims of its folder cite: a pattern folder's, or the skill folder's for `combine.md`. */
+export const SOURCES_FILE = "sources.md";
+
 /** Says that a slug names no pattern folder, wherever the slug was written. */
 export function unknownPatternMessage(slug: string): string {
   return `names pattern "${slug}", which has no folder under ${PATTERNS_FOLDER}/`;
@@ -60,7 +66,7 @@ export function readPatternFolders(skillFolder: string): PatternFolder[] {
       readme: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/README.md`),
       faq: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/faq.md`),
       history: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/history.md`),
-      sources: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/sources.md`),
+      sources: readSkillFile(skillFolder, `${PATTERNS_FOLDER}/${folder}/${SOURCES_FILE}`),
     }));
 }
 

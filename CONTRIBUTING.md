@@ -29,6 +29,7 @@ Everything the skill reads lives in [`skills/patterns/`](skills/patterns/):
 - `map.md`: the file the agent reads first. Its tables between the `generated:start` and `generated:end` markers are built from frontmatter; never edit them by hand. Outside the markers, name a pattern only as a link to its folder, such as `[hexagonal](patterns/hexagonal/README.md)`.
 - `patterns/<slug>/`: one folder per pattern, holding `README.md`, `sources.md`, `history.md`, `faq.md` and `examples/`. Start from a copy of `patterns/_template/` and replace every placeholder; the comments in its frontmatter say what each field holds.
 - `stacks/<slug>.md`: one file per stack, naming at least two patterns, each under its own primary question, and the forces under which they fit together. Start from a copy of `stacks/_template.md`.
+- `combine.md`: the rules R1–R7 a combination of patterns must pass, the principles every boundary must pass, and how to compose a stack. Its claims cite the skill folder's own `sources.md`, in the same format as a pattern's.
 
 The README sections are fixed, in this order: TL;DR, Definition and core rule, Problem and forces, Enters when / Avoid when, Trade-offs, Combines with, Example, Enforcement, Common misreadings, Adopt / exit, FAQ. The FAQ section lists the `faq.md` headings, in the same order. An answer that would change the choice goes in *Enters when / Avoid when*, *Trade-offs* or *Common misreadings*, never in the FAQ, where an agent may not read it.
 
@@ -53,7 +54,7 @@ Blogs illustrate only. They never ground *Enters when / Avoid when*, the part th
 
 ### The footnote rule
 
-Every non-obvious claim in a README, `history.md` or `faq.md` is a footnote that links to its entry in the same pattern's `sources.md`, by the entry heading's anchor:
+Every non-obvious claim in a README, `history.md` or `faq.md` is a footnote that links to its entry in the same pattern's `sources.md`, by the entry heading's anchor; a claim in `combine.md` links the same way to `skills/patterns/sources.md`:
 
 ```
 Ports keep the core free of adapters.[^1]
@@ -97,7 +98,7 @@ It runs every content check on `skills/patterns/` and on the eval file, and prin
 - a stack names at least two patterns, each under its own primary question;
 - the committed map equals a fresh `npm run build:map`;
 - README sections are present and in order, and the FAQ list matches the `faq.md` headings;
-- every footnote resolves to a `sources.md` entry, every entry has its six fields, and a `reviewed` pattern cites no `from-memory` entry;
+- every footnote of a pattern or of `combine.md` resolves to an entry of the `sources.md` beside it, every entry has its six fields, and a `reviewed` pattern cites no `from-memory` entry;
 - every relative link in the skill folder points to a file that exists, and its `#` part to a heading there;
 - the eval file matches its format.
 

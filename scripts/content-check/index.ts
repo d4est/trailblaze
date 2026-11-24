@@ -9,10 +9,12 @@ import type { Problem } from "./problem.ts";
 import { checkReadmeShape } from "./readme-shape.ts";
 import { parseStacks, type Stack } from "./stacks.ts";
 import {
+  COMBINE_FILE,
   PATTERNS_FOLDER,
   readMarkdownFiles,
   readPatternFolders,
   readSkillFile,
+  SOURCES_FILE,
   TEMPLATE_FOLDER,
   unknownPatternMessage,
   writeSkillFile,
@@ -97,7 +99,7 @@ interface LoadedContent {
   problems: Problem[];
   /** README shape and FAQ problems, the template's included, which the map does not depend on. */
   shapeProblems: Problem[];
-  /** Footnote and source problems, the template's included, which the map does not depend on. */
+  /** Footnote and source problems of patterns, the template's included, and of `combine.md`, which the map does not depend on. */
   citationProblems: Problem[];
 }
 
@@ -126,7 +128,8 @@ function loadContent(skillFolder: string, markdownFiles: readonly MarkdownFile[]
     const parsed = parsePatternFrontmatter(readme.path, split.yamlText, isTemplate ? undefined : folder);
     const readmeBody = { file: readme.path, body: split.body, bodyLineOffset: split.bodyLineOffset };
     shapeProblems.push(...checkReadmeShape(readmeBody, faq));
-    citationProblems.push(...checkCitations({ readme: readmeBody, history, faq, sources }, parsed.frontmatter?.status === "reviewed"));
+    const isReviewed = parsed.frontmatter?.status === "reviewed";
+    citationProblems.push(...checkCitations({ claimFiles: [readmeBody, history, faq], sources, isReviewed }));
     if (!parsed.frontmatter) {
       problems.push(...parsed.problems);
       continue;
@@ -143,6 +146,11 @@ function loadContent(skillFolder: string, markdownFiles: readonly MarkdownFile[]
       });
     }
     patterns.push(frontmatter);
+  }
+  const combine = readSkillFile(skillFolder, COMBINE_FILE);
+  if (combine.text !== undefined) {
+    // combine.md has no pattern status, so no source status is refused there.
+    citationProblems.push(...checkCitations({ claimFiles: [combine], sources: readSkillFile(skillFolder, SOURCES_FILE), isReviewed: false }));
   }
   for (const pattern of patterns) patternBySlug.set(pattern.id, pattern);
   const { stacks, problems: stackProblems } = parseStacks(markdownFiles, patternBySlug);

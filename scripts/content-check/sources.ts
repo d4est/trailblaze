@@ -36,7 +36,7 @@ const sourceFieldsSchema = z.strictObject({
   Status: oneOf(SOURCE_STATUSES),
 });
 
-/** One entry of a pattern's `sources.md`, as a footnote cites it. */
+/** One entry of a `sources.md`, as a footnote cites it. */
 interface SourceEntry {
   /** The entry's heading, such as "Smith 2001". */
   name: string;
@@ -44,8 +44,8 @@ interface SourceEntry {
   status: SourceStatus | undefined;
 }
 
-/** The entries of a pattern's `sources.md`, and what is wrong with it. */
-export interface PatternSources {
+/** The entries of a `sources.md`, and what is wrong with it. */
+export interface SourcesFile {
   /** Path of the `sources.md`, relative to the skill folder. */
   path: string;
   /** Whether the file does not exist, in which case it has no entries. */
@@ -65,12 +65,13 @@ interface SourceField {
 }
 
 /**
- * Reads the entries of a pattern's `sources.md`: each level-3 heading under its "Entries" section,
- * followed by a list of `**Field**: value` items, and checks each entry's fields.
+ * Reads the entries of a `sources.md`, a pattern's or the skill folder's: each level-3 heading
+ * under its "Entries" section, followed by a list of `**Field**: value` items, and checks each
+ * entry's fields.
  *
- * @param sources - The pattern's `sources.md`.
+ * @param sources - The `sources.md` to read.
  */
-export function parseSources(sources: SkillFile): PatternSources {
+export function parseSources(sources: SkillFile): SourcesFile {
   const { path } = sources;
   if (sources.text === undefined) {
     return {
@@ -78,7 +79,7 @@ export function parseSources(sources: SkillFile): PatternSources {
       isMissing: true,
       entryByAnchor: new Map(),
       headingAnchors: new Set(),
-      problems: [{ file: path, message: "is missing; every pattern lists its sources there" }],
+      problems: [{ file: path, message: "is missing; the claims of its folder cite their sources there" }],
     };
   }
   const tree = parseMarkdown(sources.text);
