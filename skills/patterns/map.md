@@ -45,7 +45,9 @@ No pattern answers this question yet.
 
 ### edges
 
-No pattern answers this question yet.
+| Pattern | Kind | Enters when | Avoid when | Also touches | Status |
+| --- | --- | --- | --- | --- | --- |
+| [hexagonal](patterns/hexagonal/README.md) | pattern | a port has a second adapter, such as an in-memory database for tests beside the real one; a technology at the edge, such as the UI or the database, will be replaced while the application logic stays; the application must run and be tested with no UI and no database present | the component has one input source and one output destination, and its inputs and output data store will not change | — | reviewed |
 
 ### inside
 

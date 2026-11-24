@@ -22,7 +22,7 @@ Answer the design decision with a **decision table**: one row per question the d
 ```markdown
 | Question | Choice | Force that admits it | Rejected (why) | Source |
 | --- | --- | --- | --- | --- |
-| edges | [hexagonal](patterns/hexagonal/README.md) | Payments has a second adapter: the test fake | clean: its layers hide no decision here | [Cockburn 2005](patterns/hexagonal/sources.md#cockburn-2005) |
+| edges | [hexagonal](patterns/hexagonal/README.md) | Payments has a second adapter: the test fake | clean: its layers hide no decision here | [Cockburn 2005](patterns/hexagonal/sources.md#cockburn-2005-adapters) |
 | data | none | No force: state lives in one table, nothing replays it | event-sourcing: no rebuild or temporal query | [Fowler 2005](patterns/event-sourcing/sources.md#fowler-2005) |
 ```
 
