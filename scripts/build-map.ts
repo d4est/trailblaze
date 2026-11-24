@@ -3,4 +3,4 @@
 import { buildMap } from "./content-check/index.ts";
 import { runOnSkillFolder } from "./skill-folder-command.ts";
 
-runOnSkillFolder("scripts/build-map.ts", buildMap);
+runOnSkillFolder("scripts/build-map.ts <skill-folder>", ([skillFolder]) => buildMap(skillFolder));

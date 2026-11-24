@@ -32,6 +32,10 @@ _Avoid_: Reason, need, requirement
 The skill's output: one row per question the decision touches, with the choice or "none", the force that admits it, the rejected candidates and the source.
 _Avoid_: Recommendation, report
 
+**Eval case**:
+One case of the routing evals, which measure whether the map sends an agent to the right patterns: a decision put to the agent, the acceptable answers for each question it tests (pattern slugs, or `none` when no force admits one) and the patterns it must avoid. It passes when the agent's decision table has a row for every question the case tests, each with an acceptable answer as its choice, and no row chooses an avoided pattern.
+_Avoid_: Test case, scenario, benchmark
+
 **Map**:
 The router file an agent reads first to pick candidate patterns for a design question, then open only those patterns.
 _Avoid_: Index, catalog, router (for the file)

@@ -177,9 +177,13 @@ export interface CommandResult {
   stderr: string;
 }
 
-/** Runs `npm run check`'s script on a fixture skill folder, from inside it so problems name paths relative to it. */
-export function runCheck(skillFolder: string): CommandResult {
-  return runScript("scripts/check.ts", skillFolder);
+/**
+ * Runs `npm run check`'s script on a fixture skill folder, from inside it so problems name paths relative to it.
+ *
+ * @param evalFile - The eval file to check with it, relative to the skill folder; without one, no eval file is checked.
+ */
+export function runCheck(skillFolder: string, evalFile?: string): CommandResult {
+  return runScript("scripts/check.ts", skillFolder, evalFile === undefined ? [] : [evalFile]);
 }
 
 /** Runs `npm run build:map`'s script on a fixture skill folder, which rewrites the generated part of its map. */
@@ -187,8 +191,8 @@ export function runBuildMap(skillFolder: string): CommandResult {
   return runScript("scripts/build-map.ts", skillFolder);
 }
 
-function runScript(script: string, skillFolder: string): CommandResult {
-  const result = spawnSync(process.execPath, [join(REPO_ROOT, script), "."], {
+function runScript(script: string, skillFolder: string, otherArguments: readonly string[] = []): CommandResult {
+  const result = spawnSync(process.execPath, [join(REPO_ROOT, script), ".", ...otherArguments], {
     cwd: skillFolder,
     encoding: "utf8",
   });

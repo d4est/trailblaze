@@ -1,4 +1,7 @@
+import { existsSync, readFileSync } from "node:fs";
+import { relative, sep } from "node:path";
 import { checkCitations } from "./citations.ts";
+import { checkEvalFile } from "./evals.ts";
 import { parsePatternFrontmatter, splitFrontmatter, type PatternFrontmatter } from "./frontmatter.ts";
 import { checkRelativeLinks } from "./links.ts";
 import { lineOfGeneratedBlock, MAP_FILE, MISSING_MARKERS_MESSAGE, rebuildMap } from "./map.ts";
@@ -21,13 +24,16 @@ export type { Problem } from "./problem.ts";
 const MISSING_MAP: Problem = { file: MAP_FILE, message: "is missing" };
 
 /**
- * Checks every content rule on a skill folder; an empty list means it passes.
+ * Checks every content rule on a skill folder, and on the eval file of its routing evals when one is
+ * given; an empty list means it passes.
  *
  * @param skillFolder - Path of the folder holding the skill's map, its `patterns/` folder and its `stacks/` folder.
+ * @param evalFile - Path of the eval file, which lives outside the skill folder so the agent under
+ * test cannot read the expected answers. Its problems name it relative to the skill folder.
  */
-export function checkSkillFolder(skillFolder: string): Problem[] {
+export function checkSkillFolder(skillFolder: string, evalFile?: string): Problem[] {
   const markdownFiles = readMarkdownFiles(skillFolder);
-  const { patterns, stacks, problems, shapeProblems, citationProblems } = loadContent(skillFolder, markdownFiles);
+  const { patterns, patternBySlug, stacks, problems, shapeProblems, citationProblems } = loadContent(skillFolder, markdownFiles);
   const linkProblems = checkRelativeLinks(skillFolder, markdownFiles);
   const mapText = readSkillFile(skillFolder, MAP_FILE).text;
   return [
@@ -36,7 +42,14 @@ export function checkSkillFolder(skillFolder: string): Problem[] {
     ...citationProblems,
     ...linkProblems,
     ...(mapText === undefined ? [MISSING_MAP] : checkMapIsFresh(mapText, patterns, stacks, problems.length === 0)),
+    ...(evalFile === undefined ? [] : checkEvals(skillFolder, evalFile, patternBySlug)),
   ];
+}
+
+function checkEvals(skillFolder: string, evalFile: string, patternBySlug: ReadonlyMap<string, PatternFrontmatter | undefined>): Problem[] {
+  const file = relative(skillFolder, evalFile).split(sep).join("/");
+  const text = existsSync(evalFile) ? readFileSync(evalFile, "utf8") : undefined;
+  return text === undefined ? [{ file, message: "is missing" }] : checkEvalFile(file, text, patternBySlug);
 }
 
 /**
@@ -59,6 +72,8 @@ export function buildMap(skillFolder: string): Problem[] {
 /** The patterns and stacks of a skill folder that pass, and every problem found in them. */
 interface LoadedContent {
   patterns: PatternFrontmatter[];
+  /** Every pattern folder by slug, with its frontmatter when that passed and `undefined` when it did not. */
+  patternBySlug: ReadonlyMap<string, PatternFrontmatter | undefined>;
   stacks: Stack[];
   /** Problems that stop the map from being built: missing READMEs, wrong frontmatter and wrong stacks, templates included. */
   problems: Problem[];
@@ -113,7 +128,7 @@ function loadContent(skillFolder: string, markdownFiles: readonly MarkdownFile[]
   }
   for (const pattern of patterns) patternBySlug.set(pattern.id, pattern);
   const { stacks, problems: stackProblems } = parseStacks(markdownFiles, patternBySlug);
-  return { patterns, stacks, problems: [...problems, ...stackProblems], shapeProblems, citationProblems };
+  return { patterns, patternBySlug, stacks, problems: [...problems, ...stackProblems], shapeProblems, citationProblems };
 }
 
 /**

@@ -1,7 +1,7 @@
-import { isMap, isScalar, LineCounter, parseDocument, type Document } from "yaml";
 import { z } from "zod";
 import type { Problem } from "./problem.ts";
 import { describeSchemaIssues, oneOf } from "./schema.ts";
+import { parseYamlFields } from "./yaml-fields.ts";
 
 /** The seven questions the map routes by, in map order (ADR-0001). */
 export const QUESTIONS = [
@@ -112,34 +112,16 @@ interface FrontmatterRules<Fields> {
  * @param rules - The schema and the wording of its problems.
  */
 export function parseFrontmatter<Fields>(file: string, yamlText: string, rules: FrontmatterRules<Fields>): ParsedFrontmatter<Fields> {
-  const lineCounter = new LineCounter();
-  const document = parseDocument(yamlText, { lineCounter });
-  const lineAt = (offset: number) => lineCounter.linePos(offset).line + 1;
-  const lineOf = (path: readonly PropertyKey[]) => lineOfPath(document, lineAt, path);
+  const parsed = parseYamlFields(yamlText, { file, label: "frontmatter", linesBefore: 1 });
+  if (!parsed.yaml) return { frontmatter: undefined, problems: parsed.problems };
+  const { fields, lineOf, isPresent } = parsed.yaml;
 
-  if (document.errors.length > 0) {
-    return {
-      frontmatter: undefined,
-      problems: document.errors.map((error) => ({
-        file,
-        line: lineAt(error.pos[0]),
-        message: `frontmatter is not valid YAML: ${error.message.split("\n")[0]}`,
-      })),
-    };
-  }
-
-  const fields: unknown = document.toJS();
   const otherProblems = rules.findOtherProblems?.(fields, lineOf) ?? [];
   const result = rules.schema.safeParse(fields);
   if (!result.success || otherProblems.length > 0) {
     const schemaProblems = result.success
       ? []
-      : describeSchemaIssues(result.error.issues, {
-          file,
-          lineOf,
-          isPresent: (path) => document.getIn(path) !== undefined || document.hasIn(path),
-          describeUnknownKey: rules.describeUnknownKey,
-        });
+      : describeSchemaIssues(result.error.issues, { file, lineOf, isPresent, describeUnknownKey: rules.describeUnknownKey });
     return { frontmatter: undefined, problems: [...otherProblems, ...schemaProblems] };
   }
   return { frontmatter: result.data, lineOf };
@@ -169,21 +151,4 @@ export function parsePatternFrontmatter(
         : [];
     },
   });
-}
-
-type LineAt = (offset: number) => number;
-
-/** The file line of the value at a field path, falling back to its key, then to the opening fence. */
-function lineOfPath(document: Document, lineAt: LineAt, path: readonly PropertyKey[]): number {
-  const node = document.getIn(path, true);
-  if (node && typeof node === "object" && "range" in node && Array.isArray(node.range)) {
-    return lineAt(node.range[0]);
-  }
-  const parentPath = path.slice(0, -1);
-  const parent = parentPath.length === 0 ? document.contents : document.getIn(parentPath, true);
-  if (isMap(parent)) {
-    const pair = parent.items.find((item) => isScalar(item.key) && item.key.value === path.at(-1));
-    if (pair && isScalar(pair.key) && pair.key.range) return lineAt(pair.key.range[0]);
-  }
-  return 1;
 }

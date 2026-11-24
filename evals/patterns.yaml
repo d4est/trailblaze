@@ -1,0 +1,12 @@
+# Routing evals for the patterns skill: each case puts one decision to the agent and lists the answers
+# that pass it. `npm run check` holds this file to its schema and checks that every slug names a pattern.
+#
+# - id: kebab-case-slug            # unique among the cases
+#   prompt: The decision put to the agent, with the project's forces.
+#   expect:                        # question -> acceptable answers: pattern slugs, or none when no force admits one
+#     edges: [hexagonal]
+#     deployment: [none]
+#   avoid: [layered]               # optional: slugs the agent must not choose
+#
+# No pattern exists yet, so there is no case yet: the pilots add the first ones.
+[]
