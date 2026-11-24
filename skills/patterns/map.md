@@ -7,6 +7,25 @@ Everything outside the generated block is written by hand. Name a pattern there 
 folder, such as [hexagonal](patterns/hexagonal/README.md), so `npm run check` can tell when it does not exist.
 -->
 
+## Start here
+
+Each question below is one of the seven the map routes by. A decision touches a question when it asks one of the things listed under it, in any words.
+
+- **deployment**: How many deployable units, and what runs where? Services or one deployable, serverless, scaling one part apart from the rest.
+- **communication**: How do the parts talk? Direct calls, events, or a chain of processing steps.
+- **split**: How is one codebase divided? By technical layer, by feature or request, by module, or as a core with plugins.
+- **edges**: What sits between the core and the outside world (database, UI, other services, tests)? Ports and adapters, and which way the dependencies point.
+- **inside**: How is one module built inside? Pure decisions apart from I/O, and design patterns, routed by the `inside` sub-map, which holds no pattern yet.
+- **data**: What is the record of truth, and where does data live? Events or current state, separate models for reads and writes, a database per service.
+- **presentation**: How does the user interface separate what it shows from its state and logic?
+
+## Symptoms
+
+A problem stated as pain, such as "deploys block each other", leads to the questions and candidates in its row.
+
+| Symptom | Questions | Candidates |
+| --- | --- | --- |
+
 <!-- generated:start -->
 <!-- Built by `npm run build:map` from pattern frontmatter and stack files: edit those, not this block. -->
 
