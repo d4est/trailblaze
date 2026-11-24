@@ -6,7 +6,7 @@ import { unknownPatternMessage } from "./skill-folder.ts";
 import { parseYamlFields } from "./yaml-fields.ts";
 
 /** The answer an eval case expects when no force admits a pattern for a question (R5). */
-const NO_PATTERN = "none";
+export const NO_PATTERN = "none";
 
 const answer = z.union([z.literal(NO_PATTERN), patternSlug], { error: `must be a pattern slug or "${NO_PATTERN}"` });
 
@@ -19,22 +19,36 @@ const evalCaseSchema = z.strictObject({
   avoid: z.array(patternSlug.refine((slug) => slug !== NO_PATTERN, `must name a pattern; "${NO_PATTERN}" is an answer to expect`)).optional(),
 });
 
+/** An eval case once it has passed the check: one decision put to the agent, and the answers that pass it. */
+export type EvalCase = z.infer<typeof evalCaseSchema>;
+
+/** The cases of an eval file that pass the check, and the problems of the file and of the other cases. */
+export interface CheckedEvalFile {
+  cases: EvalCase[];
+  problems: Problem[];
+}
+
 /**
  * Checks an eval file: a YAML list of cases, each with a unique `id`, a `prompt`, an `expect` map from
  * question to its acceptable answers and an optional `avoid` list, every slug naming an existing
- * pattern under its primary question.
+ * pattern under its primary question. Returns the cases that pass and the problems of the others.
  *
  * @param file - The eval file's path, named in each problem.
  * @param text - The eval file's text.
  * @param patternBySlug - Every pattern folder by slug, with its frontmatter when that passed the check
  * and `undefined` when it did not, so a broken pattern is not also reported as missing.
  */
-export function checkEvalFile(file: string, text: string, patternBySlug: ReadonlyMap<string, PatternFrontmatter | undefined>): Problem[] {
+export function parseEvalFile(
+  file: string,
+  text: string,
+  patternBySlug: ReadonlyMap<string, PatternFrontmatter | undefined>,
+): CheckedEvalFile {
   const parsed = parseYamlFields(text, { file, label: "the eval file", linesBefore: 0 });
-  if (!parsed.yaml) return parsed.problems;
+  if (!parsed.yaml) return { cases: [], problems: parsed.problems };
   const { fields, lineOf, isPresent } = parsed.yaml;
-  if (!Array.isArray(fields)) return [{ file, line: 1, message: "the eval file must be a list of cases" }];
+  if (!Array.isArray(fields)) return { cases: [], problems: [{ file, line: 1, message: "the eval file must be a list of cases" }] };
 
+  const cases: EvalCase[] = [];
   const problems: Problem[] = [];
   const caseNumberById = new Map<string, number>();
   fields.forEach((fieldsOfCase: unknown, index) => {
@@ -63,9 +77,10 @@ export function checkEvalFile(file: string, text: string, patternBySlug: Readonl
       });
       caseProblems.push(...schemaProblems.map((problem) => ({ ...problem, message: `${caseName}: ${problem.message}` })));
     }
+    if (result.success && caseProblems.length === 0) cases.push(result.data);
     problems.push(...caseProblems);
   });
-  return problems;
+  return { cases, problems };
 }
 
 /** A problem inside one eval case, at a field path of the case. */

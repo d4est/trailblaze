@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { stringify } from "yaml";
@@ -191,10 +191,55 @@ export function runBuildMap(skillFolder: string): CommandResult {
   return runScript("scripts/build-map.ts", skillFolder);
 }
 
-function runScript(script: string, skillFolder: string, otherArguments: readonly string[] = []): CommandResult {
+/** The stub that stands in for a CLI agent, so the runner's tests never call a real one. */
+const STUB_AGENT = join(REPO_ROOT, "test/support/stub-agent.ts");
+
+/**
+ * Runs `npm run eval`'s script on a fixture skill folder and its eval file.
+ *
+ * @param evalFile - The eval file, relative to the skill folder.
+ * @param runnerArguments - Options for the runner, such as `["--timeout", "1"]`, and the agent command after `--`.
+ * @param stubRepliesFile - Path of a JSON file mapping each prompt to what the stub agent does for it;
+ * the runner then calls the stub. Without it, the runner calls the command its arguments give.
+ */
+export function runEvals(skillFolder: string, evalFile: string, runnerArguments: readonly string[], stubRepliesFile?: string): CommandResult {
+  const agentCommand = stubRepliesFile === undefined ? [] : ["--", process.execPath, STUB_AGENT, stubRepliesFile];
+  return runScript("scripts/eval.ts", skillFolder, [evalFile, ...runnerArguments, ...agentCommand]);
+}
+
+/** What a run of the eval script with a fake `claude` did. */
+export interface FakeClaudeRun extends CommandResult {
+  /** The arguments the runner passed to `claude` for the last case, one per element. */
+  agentArguments: string[];
+}
+
+/**
+ * Runs `npm run eval`'s script with `claude` found first on the PATH as a fake that records its
+ * arguments and replies with nothing. The fake is a `#!/bin/sh` script, so this runs on POSIX systems
+ * only, where PATH entries are separated by ":".
+ *
+ * @param agentWords - The agent command after `--`, such as `["claude", "exec"]`; its first word must be
+ * `claude`, so the fake runs. Empty by default, so the runner calls its default agent.
+ * @throws Error when the fake never ran, so it recorded no arguments.
+ */
+export function runEvalsWithFakeClaude(skillFolder: string, evalFile: string, agentWords: readonly string[] = []): FakeClaudeRun {
+  const binFolder = mkdtempSync(join(FIXTURES_FOLDER, "bin-"));
+  const argumentsFile = join(binFolder, "arguments.txt");
+  const fakeClaude = join(binFolder, "claude");
+  writeFileSync(fakeClaude, `#!/bin/sh\nprintf '%s\\n' "$@" > '${argumentsFile}'\n`, { mode: 0o755 });
+  const agentCommand = agentWords.length === 0 ? [] : ["--", ...agentWords];
+  const result = runScript("scripts/eval.ts", skillFolder, [evalFile, ...agentCommand], { PATH: `${binFolder}:${process.env.PATH ?? ""}` });
+  if (!existsSync(argumentsFile)) {
+    throw new Error(`the fake claude never ran, so it recorded no arguments; the runner printed:\n${result.stdout}${result.stderr}`);
+  }
+  return { ...result, agentArguments: readFileSync(argumentsFile, "utf8").split("\n").slice(0, -1) };
+}
+
+function runScript(script: string, skillFolder: string, otherArguments: readonly string[] = [], environment: NodeJS.ProcessEnv = {}): CommandResult {
   const result = spawnSync(process.execPath, [join(REPO_ROOT, script), ".", ...otherArguments], {
     cwd: skillFolder,
     encoding: "utf8",
+    env: { ...process.env, ...environment },
   });
   return { exitCode: result.status ?? 1, stdout: result.stdout, stderr: result.stderr };
 }

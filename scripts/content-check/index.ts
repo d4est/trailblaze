@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { relative, sep } from "node:path";
 import { checkCitations } from "./citations.ts";
-import { checkEvalFile } from "./evals.ts";
+import { parseEvalFile, type CheckedEvalFile } from "./evals.ts";
 import { parsePatternFrontmatter, splitFrontmatter, type PatternFrontmatter } from "./frontmatter.ts";
 import { checkRelativeLinks } from "./links.ts";
 import { lineOfGeneratedBlock, MAP_FILE, MISSING_MARKERS_MESSAGE, rebuildMap } from "./map.ts";
@@ -19,6 +19,9 @@ import {
   type MarkdownFile,
 } from "./skill-folder.ts";
 
+export { NO_PATTERN, type EvalCase } from "./evals.ts";
+export { QUESTIONS } from "./frontmatter.ts";
+export { findNodes, parseMarkdown, textOf, type MarkdownNode } from "./markdown.ts";
 export type { Problem } from "./problem.ts";
 
 const MISSING_MAP: Problem = { file: MAP_FILE, message: "is missing" };
@@ -42,14 +45,29 @@ export function checkSkillFolder(skillFolder: string, evalFile?: string): Proble
     ...citationProblems,
     ...linkProblems,
     ...(mapText === undefined ? [MISSING_MAP] : checkMapIsFresh(mapText, patterns, stacks, problems.length === 0)),
-    ...(evalFile === undefined ? [] : checkEvals(skillFolder, evalFile, patternBySlug)),
+    ...(evalFile === undefined ? [] : loadEvalCasesAgainst(skillFolder, evalFile, patternBySlug).problems),
   ];
 }
 
-function checkEvals(skillFolder: string, evalFile: string, patternBySlug: ReadonlyMap<string, PatternFrontmatter | undefined>): Problem[] {
+/**
+ * Reads the eval file of a skill folder's routing evals and checks it against the folder's patterns,
+ * as the content check does.
+ *
+ * @param skillFolder - Path of the folder holding the skill's `patterns/` folder.
+ * @param evalFile - Path of the eval file. Its problems name it relative to the skill folder.
+ */
+export function loadEvalCases(skillFolder: string, evalFile: string): CheckedEvalFile {
+  return loadEvalCasesAgainst(skillFolder, evalFile, loadContent(skillFolder, readMarkdownFiles(skillFolder)).patternBySlug);
+}
+
+function loadEvalCasesAgainst(
+  skillFolder: string,
+  evalFile: string,
+  patternBySlug: ReadonlyMap<string, PatternFrontmatter | undefined>,
+): CheckedEvalFile {
   const file = relative(skillFolder, evalFile).split(sep).join("/");
   const text = existsSync(evalFile) ? readFileSync(evalFile, "utf8") : undefined;
-  return text === undefined ? [{ file, message: "is missing" }] : checkEvalFile(file, text, patternBySlug);
+  return text === undefined ? { cases: [], problems: [{ file, message: "is missing" }] } : parseEvalFile(file, text, patternBySlug);
 }
 
 /**
