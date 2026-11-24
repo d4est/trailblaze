@@ -29,3 +29,13 @@ Choices a session made that later sessions build on, smaller than an ADR. A sess
 - **The score is rounded down** and printed as `Routing evals: 9 of 10 cases passed (90%)`, the line a PR pastes. With no case in the eval file the runner prints "the eval file holds no case yet" and no percentage, so there is no score to paste until the pilots add cases.
 - **One version, two manifests**: changesets bumps `package.json`; `npm run version-packages` copies the version into `.claude-plugin/plugin.json`, and `npm run check:version` (CI and the hook) fails when they differ. The changesets config sets `privatePackages.version`, without which v3 never bumps a private package.
 - **The maintainer bar is 5 merged sourced-content PRs.**
+
+## Session 4: #9
+
+- **A stack describes one place.** Stacks keep the flat `patterns: {question: slug}` format; ADR-0001's "nested where needed" is met by R4 nesting across questions, written in the stack's text. A place that answers a question differently (one service with event sourcing) is its own stack, and its decision table row names the place after the question: `data (billing service)`. The eval runner reads the question from the cell's first word, so the place does not break scoring. #19 revisits this if the first real stacks need more.
+- **`combine.md` cites the skill folder's own `sources.md`**, in the pattern format, and `npm run check` holds it to the same footnote and entry rules. It has no pattern status, so a `from-memory` entry passes there; Parnas 1972 and Ousterhout 2018 are `from-memory` until someone reads the primary text. A combine.md without that `sources.md` fails.
+- **R1–R7 follow ADR-0001's seven questions**, not the five of the owner's research notes; the owner's personal rules (ranks, `port.ts`, `index.ts` imports, knip) stay out of `combine.md` (#20 moves them).
+- **The decision table links each choice to its pattern's `README.md`**, or writes `none`, and every touched question gets a row. A question the map has no pattern for yet is answered `none`, saying so.
+- **An ADR that overrides a pattern's rule (R7) is named in the row's *Force that admits it* cell**, or in *Rejected (why)* when it rules the pattern out; the table gets no extra column.
+- **Forces may come from the user's words**, beside the spec and the code, since eval prompts state their forces that way; and step 2 reads a candidate's `sources.md` to cite its entry.
+- **The symptom table has the columns Symptom, Questions, Candidates** and no row yet; #19 fills it, each candidate a link to its pattern folder.
