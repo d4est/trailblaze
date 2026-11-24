@@ -7,3 +7,4 @@ npm run -s typecheck
 # where node hands it to the tests instead of the runner.
 NODE_OPTIONS=--test-reporter=dot npm test --silent
 npm run -s check
+npm run -s check:version

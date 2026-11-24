@@ -13,11 +13,14 @@
   "scripts": {
     "build:map": "node scripts/build-map.ts skills/patterns",
     "check": "node scripts/check.ts skills/patterns evals/patterns.yaml",
+    "check:version": "node scripts/plugin-version.ts check",
     "eval": "node scripts/eval.ts skills/patterns evals/patterns.yaml",
     "typecheck": "tsc --noEmit",
+    "version-packages": "changeset version && node scripts/plugin-version.ts sync",
     "test": "node --test \"test/**/*.test.ts\""
   },
   "devDependencies": {
+    "@changesets/cli": "^3.0.3",
     "@types/node": "^24.19.2",
     "remark": "^15.0.1",
     "remark-gfm": "^4.0.1",

@@ -17,7 +17,7 @@ The skill then shows up as `trailblaze:patterns`.
 
 ## Working on trailblaze
 
-Node 24 and npm. After cloning, run `npm ci` and `git config core.hooksPath .githooks`, so every commit first runs what CI runs: the type check, the tests and `npm run check`.
+Node 24 and npm. After cloning, run `npm ci` and `git config core.hooksPath .githooks`, so every commit first runs what CI runs: the type check, the tests, `npm run check` and `npm run check:version`.
 
 ## Licenses
 
