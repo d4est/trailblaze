@@ -39,3 +39,26 @@ test("every TODO names its issue", () => {
 
   assert.deepEqual(breaches, []);
 });
+
+// code-comments.md C6: a function's doc comment opens with a third-person verb phrase, such as "Reads…".
+// Checked by its first word ending in s, which every such verb does.
+test("every function's doc comment opens with a third-person verb", () => {
+  const breaches = files.flatMap(({ path, text }) =>
+    [...text.matchAll(DOC_COMMENT_BEFORE_FUNCTION)].flatMap((match) => {
+      const firstWord = /^[\s*]*(\S+)/.exec(match[1]!)?.[1] ?? "";
+      return /^[A-Z][a-z-]*s$/.test(firstWord) ? [] : [`${path}:${lineAt(text, match.index)}: opens with "${firstWord}"`];
+    }),
+  );
+
+  assert.deepEqual(breaches, []);
+});
+
+// code-comments.md C7: code is named in a comment only through a form a tool checks, and no tool here
+// validates {@link} targets; name the role instead.
+test("comments use no {@link}, which nothing here validates", () => {
+  const breaches = files.flatMap(({ path, text }) =>
+    [...text.matchAll(/\{@link\b/g)].map((match) => `${path}:${lineAt(text, match.index)}: {@link}`),
+  );
+
+  assert.deepEqual(breaches, []);
+});
