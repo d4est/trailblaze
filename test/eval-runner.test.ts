@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { runEvals, runEvalsWithFakeClaude, validPattern, writeSkillFolder } from "./support/skill-folder.ts";
@@ -193,6 +193,17 @@ test("the default agent is claude with project settings only, and this working c
 
   const repoRoot = resolve(import.meta.dirname, "..");
   assert.deepEqual(agentArguments, ["-p", "--setting-sources", "project", "--plugin-dir", repoRoot, "--add-dir", resolve(repoRoot, "skills"), "--no-session-persistence"]);
+});
+
+test("CONTRIBUTING.md names every flag of the default agent, so its account of a run keeps up with the command", () => {
+  const skillFolder = writeSkillFolder({ ...validPattern("hexagonal"), [EVALS]: "- id: one\n  prompt: Where?\n  expect:\n    edges: [hexagonal]\n" });
+
+  const { agentArguments } = runEvalsWithFakeClaude(skillFolder, EVALS);
+
+  const contributing = readFileSync(resolve(import.meta.dirname, "..", "CONTRIBUTING.md"), "utf8");
+  const flags = agentArguments.filter((word) => word.startsWith("-"));
+  assert.ok(flags.length > 0);
+  for (const flag of flags) assert.match(contributing, new RegExp(`(?<![\\w-])${flag}(?![\\w-])`), flag);
 });
 
 test("an agent command after -- replaces the default unchanged, none of the default's flags added", () => {

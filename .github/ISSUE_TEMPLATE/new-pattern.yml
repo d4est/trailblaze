@@ -1,0 +1,46 @@
+name: New pattern
+description: Propose a pattern for the map, with the force that admits it and a primary source.
+title: "New pattern: "
+labels: [needs-triage]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Pattern name and slug
+      description: Such as "Strangler fig (strangler-fig)".
+    validations:
+      required: true
+  - type: dropdown
+    id: question
+    attributes:
+      label: Primary question
+      description: The one question the pattern answers. Every pattern has exactly one.
+      options:
+        - deployment
+        - communication
+        - split
+        - edges
+        - inside
+        - data
+        - presentation
+    validations:
+      required: true
+  - type: textarea
+    id: force
+    attributes:
+      label: Force that admits it
+      description: A concrete fact of a project that calls for this pattern, such as "two teams deploy independently". Add the forces that rule it out if you know them.
+    validations:
+      required: true
+  - type: textarea
+    id: primary-sources
+    attributes:
+      label: Primary sources
+      description: At least one, from the pattern's original author or an edited book or paper. Give author, title, year and a link for each.
+    validations:
+      required: true
+  - type: textarea
+    id: neighbours
+    attributes:
+      label: Existing patterns it conflicts with, nests in or pairs with
+      description: Optional. Folder names, such as hexagonal.

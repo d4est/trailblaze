@@ -1,0 +1,31 @@
+name: Correction
+description: A claim in a pattern is wrong, and a source shows it.
+title: "Correction: "
+labels: [needs-triage]
+body:
+  - type: input
+    id: pattern
+    attributes:
+      label: Pattern
+      description: The pattern's folder name, such as hexagonal.
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: The claim
+      description: Quote the sentence as it stands, and say which file and section it is in.
+    validations:
+      required: true
+  - type: textarea
+    id: counter-source
+    attributes:
+      label: Counter-source
+      description: The source that contradicts the claim. Give author, title, year, a link, and a short verbatim quote with its location (page, chapter or section).
+    validations:
+      required: true
+  - type: textarea
+    id: correction
+    attributes:
+      label: Suggested wording
+      description: Optional. How the claim should read instead.

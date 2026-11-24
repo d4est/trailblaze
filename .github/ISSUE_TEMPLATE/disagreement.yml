@@ -1,0 +1,38 @@
+name: Disagreement
+description: Two reputable sources disagree on a point a pattern rests on.
+title: "Disagreement: "
+labels: [needs-triage]
+body:
+  - type: input
+    id: pattern
+    attributes:
+      label: Pattern
+      description: The pattern's folder name, such as cqrs.
+    validations:
+      required: true
+  - type: input
+    id: question
+    attributes:
+      label: The point in dispute
+      description: One question both sources answer, such as "Does CQRS need event sourcing?"
+    validations:
+      required: true
+  - type: textarea
+    id: first-source
+    attributes:
+      label: First source and its position
+      description: Author, title, year, a link, and a short verbatim quote with its location.
+    validations:
+      required: true
+  - type: textarea
+    id: second-source
+    attributes:
+      label: Second source and its position
+      description: Author, title, year, a link, and a short verbatim quote with its location. Blogs illustrate only, so both sources should rank above a blog (see CONTRIBUTING).
+    validations:
+      required: true
+  - type: textarea
+    id: pick
+    attributes:
+      label: Which side the README should take, and why
+      description: Optional.
