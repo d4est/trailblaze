@@ -1,6 +1,6 @@
 # Decisions
 
-Choices a session made that later sessions build on, smaller than an ADR. A session adds its entries here, under its tickets, in a commit of its own. A choice that is hard to reverse goes in `docs/adr/` instead.
+Choices a session made that later sessions build on, smaller than an ADR. A session adds its entries here, under its tickets, in a commit of its own. A choice that is hard to reverse goes in `docs/adr/` instead. A choice that changes what a term means updates its entry in `GLOSSARY.md` in the same commit.
 
 ## Session 1: #2, #3, #4
 
