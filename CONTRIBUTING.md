@@ -62,6 +62,8 @@ Ports keep the core free of adapters.[^1]
 [^1]: [Cockburn 2005](sources.md#cockburn-2005)
 ```
 
+A claim says no more than its quotes. Narrow the claim to what the quote says, or cite a second entry for the rest; a sentence no quote backs is either plain rule text, such as "pick one", or cut.
+
 Each entry is a level-3 heading under `## Entries` with exactly six fields: **Author**, **Title**, **Year** (four digits), **Link** (http or https), **Quote** and **Status**. The quote is verbatim, in double quotes, followed by its location in parentheses, such as `"…" (chapter 2, p. 14)`. Two quotes from one source are two entries. The template's `sources.md` shows the format.
 
 Each entry's status says how it was checked:
