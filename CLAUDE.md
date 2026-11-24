@@ -2,7 +2,7 @@
 
 ### Issue tracker
 
-Issues and specs live in GitHub Issues for d4est/trailblaze (`gh` CLI). See `docs/agents/issue-tracker.md`.
+Issues and specs live in GitHub Issues for d4est/trailblaze (`gh` CLI). Read and write them with the commands in `docs/agents/issue-tracker.md`; `gh issue view --comments` fails here.
 
 ### Triage labels
 
