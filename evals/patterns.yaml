@@ -7,6 +7,38 @@
 #     edges: [hexagonal]
 #     deployment: [none]
 #   avoid: [layered]               # optional: slugs the agent must not choose
-#
-# No pattern exists yet, so there is no case yet: the pilots add the first ones.
-[]
+
+- id: second-payment-provider
+  prompt: >-
+    Our billing module calls the Stripe SDK straight from its business rules. We are adding Adyen
+    as a second payment provider next month, and we want the billing rules tested with neither
+    provider reachable. How should the billing code meet the payment providers?
+  expect:
+    edges: [hexagonal]
+
+- id: tests-need-the-database
+  prompt: >-
+    The rules of our order service are mixed in with SQL queries against PostgreSQL. Every test
+    needs a running database, and the whole team stops when the shared test database is down.
+    We want the rules tested against an in-memory store and PostgreSQL kept in production.
+    How should we structure the boundary between the rules and the database?
+  expect:
+    edges: [hexagonal]
+
+- id: database-replaced-next-quarter
+  prompt: >-
+    Our inventory application keeps its stock in MySQL today and moves to DynamoDB next quarter.
+    The stock rules must not change in the move, and both stores must work side by side during
+    the migration. How should the application reach its data store?
+  expect:
+    edges: [hexagonal]
+
+- id: one-off-csv-report
+  prompt: >-
+    I am writing a 150-line command-line script that reads one CSV export from our accounting
+    tool and prints a monthly summary to stdout. It will only ever read that one file format,
+    nothing else calls it, and it is tested by running it on a sample file. Should I put ports
+    and adapters around the CSV reading and the printing?
+  expect:
+    edges: [none]
+  avoid: [hexagonal]
