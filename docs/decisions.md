@@ -39,3 +39,15 @@ Choices a session made that later sessions build on, smaller than an ADR. A sess
 - **An ADR that overrides a pattern's rule (R7) is named in the row's *Force that admits it* cell**, or in *Rejected (why)* when it rules the pattern out; the table gets no extra column.
 - **Forces may come from the user's words**, beside the spec and the code, since eval prompts state their forces that way; and step 2 reads a candidate's `sources.md` to cite its entry.
 - **The symptom table has the columns Symptom, Questions, Candidates** and no row yet; #19 fills it, each candidate a link to its pattern folder.
+
+## Session 5: #12
+
+- **Heading anchors match GitHub's.** On every markdown file pushed at the time (24), `findHeadingAnchors` gives the anchors GitHub renders, commas, slashes and `TL;DR` included. GitHub's markdown API renders no heading ids; the contents API with `Accept: application/vnd.github.html` does, for pushed files only. A test now pins anchors copied from GitHub's rendering (`tldr`, `enters-when--avoid-when`, `adopt--exit`, `cockburn-2005-ports`).
+- **An entry's Year**: a page that carries its own publication date takes that year (`AWS 2024`, dated May 2024 by its guide's document history); a living document without one takes the year it was read, such as tool docs (`ArchUnit 2026`); a wiki page takes the year of the author's own entry (`Cockburn 2004 wiki`). Owner decision 2026-11-25.
+- **A pattern with no folder yet is named in plain text**, never as a slug or a link, since the check refuses both. Hexagonal names Clean and Onion (and MVC) that way; #18 adds `conflicts_with: [clean, onion]` to hexagonal, and links them, when their folders arrive.
+- **Clean, Onion and hexagonal are three patterns that conflict at the edges.** ArchUnit treats Onion and hexagonal as one; the original authors, Cockburn and Palermo, each name their own pattern, and Martin lists them separately. The original authors rank above vendor docs.
+- **Avoid when may rest on vendor docs when the original author is silent.** Cockburn never says when not to use hexagonal; its *Avoid when* cites AWS Prescriptive Guidance, and the README says in a plain sentence that Cockburn names no condition against it.
+- **A case where a pattern must not be chosen expects `none` and avoids the pattern**: `expect: {edges: [none]}, avoid: [hexagonal]`.
+- **Examples are code blocks in `examples/README.md`**: a code file there would not be type-checked, as `tsconfig.json` covers only `scripts` and `test`.
+- **A choice links to its pattern by any path**: the scorer takes the last `patterns/<slug>` in the link, since the skill folder is named `patterns` too. The pilot found this and the missing `--add-dir` (Session 3); both fixes are folded into the #8 commit.
+- **The agent under test still loads the owner's own `~/.claude`** (global CLAUDE.md, other plugins). `--bare` would isolate it but needs an API key; a later ticket decides.
