@@ -51,3 +51,8 @@ Choices a session made that later sessions build on, smaller than an ADR. A sess
 - **Examples are code blocks in `examples/README.md`**: a code file there would not be type-checked, as `tsconfig.json` covers only `scripts` and `test`.
 - **A choice links to its pattern by any path**: the scorer takes the last `patterns/<slug>` in the link, since the skill folder is named `patterns` too. The pilot found this and the missing `--add-dir` (Session 3); both fixes are folded into the #8 commit.
 - **The agent under test still loads the owner's own `~/.claude`** (global CLAUDE.md, other plugins). `--bare` would isolate it but needs an API key; a later ticket decides.
+
+## Session 6: #24
+
+- **The agent under test loads no user setup.** The default agent adds `--setting-sources project` (Session 3), which closes Session 5's last entry. A real run from an empty folder (Claude Code 2.1.334), with a marker line added to the runner's global CLAUDE.md for the run: with the flag, the agent listed `trailblaze:patterns` and only Claude Code's built-in skills, and could not repeat the marker; without it, it repeated the marker and listed every personal skill shown to the agent and every plugin. `--safe-mode` drops `--plugin-dir` too, and `--bare` needs an API key, so neither fits.
+- **Without the flag, a `~/.claude/skills/patterns` symlink hides the plugin's skill**: that run listed a bare `patterns` and no `trailblaze:patterns`. The symlink was made for #11's install check on 2026-12-02, after Session 5's pilot (2026-11-25), so that pilot did not read the skill through it.
