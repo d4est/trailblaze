@@ -13,6 +13,7 @@
   "scripts": {
     "build:map": "node scripts/build-map.ts skills/patterns",
     "check": "node scripts/check.ts skills/patterns evals/patterns.yaml",
+    "check:pointers": "node scripts/check-pointers.ts skills/patterns",
     "check:version": "node scripts/plugin-version.ts check",
     "eval": "node scripts/eval.ts skills/patterns evals/patterns.yaml",
     "typecheck": "tsc --noEmit",

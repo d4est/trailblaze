@@ -38,12 +38,16 @@ const sourceFieldsSchema = z.strictObject({
   "No pointer": required.optional(),
 });
 
-/** One entry of a `sources.md`, as a footnote cites it. */
-interface SourceEntry {
+/** One entry of a `sources.md`, as a footnote cites it and the live pointer check reads it. */
+export interface SourceEntry {
   /** The entry's heading, such as "Smith 2001". */
   name: string;
   /** `undefined` when the entry's status is missing or not a source status. */
   status: SourceStatus | undefined;
+  /** The Link, `undefined` when it is missing or not an http or https URL. */
+  link: string | undefined;
+  /** Where the Link leads in its page, `undefined` when it has no pointer or a malformed one. */
+  pointer: Pointer | undefined;
 }
 
 /** The entries of a `sources.md`, and what is wrong with it. */
@@ -119,8 +123,8 @@ export function parseSources(sources: SkillFile): SourcesFile {
       return;
     }
     names.add(name);
-    const { status, problems: fieldProblems } = checkEntryFields(path, name, line, fields);
-    entryByAnchor.set(anchorOf(node), { name, status });
+    const { problems: fieldProblems, ...entry } = checkEntryFields(path, name, line, fields);
+    entryByAnchor.set(anchorOf(node), { name, ...entry });
     problems.push(...fieldProblems);
   });
   return { path, isMissing: false, entryByAnchor, headingAnchors: new Set(anchors), problems };
@@ -131,7 +135,7 @@ function checkEntryFields(
   name: string,
   headingLine: number,
   items: readonly MarkdownNode[],
-): { status: SourceStatus | undefined; problems: Problem[] } {
+): Omit<SourceEntry, "name"> & { problems: Problem[] } {
   const problems: Problem[] = [];
   const fields: SourceField[] = [];
   for (const item of items) {
@@ -153,12 +157,13 @@ function checkEntryFields(
   }
   const status = SOURCE_STATUSES.find((known) => known === valueByName["Status"]);
   const fieldAt = (field: string) => ({ file: path, line: fields.find(({ name: known }) => known === field)?.line ?? headingLine });
-  const pointerProblems = checkPointer(valueByName, status).map(({ field, message }) => ({
+  const { link, pointer, problems: linkProblems } = checkPointer(valueByName, status);
+  const pointerProblems = linkProblems.map(({ field, message }) => ({
     ...fieldAt(field),
     message: `entry "${name}": field "${field}": ${message}`,
   }));
   problems.push(...pointerProblems);
-  return { status, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) };
+  return { status, link, pointer, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) };
 }
 
 /**
@@ -168,12 +173,16 @@ function checkEntryFields(
  * carries must be in its Quote too.
  *
  * @param valueByName - The entry's fields; a field the schema refused is skipped here.
+ * @returns The Link and its pointer when they are well formed, and the problems found.
  */
-function checkPointer(valueByName: Record<string, string>, status: SourceStatus | undefined): { field: string; message: string }[] {
+function checkPointer(
+  valueByName: Record<string, string>,
+  status: SourceStatus | undefined,
+): { link: string | undefined; pointer: Pointer | undefined; problems: { field: string; message: string }[] } {
   const link = valueByName["Link"];
-  if (link === undefined || !sourceFieldsSchema.shape.Link.safeParse(link).success) return [];
+  if (link === undefined || !sourceFieldsSchema.shape.Link.safeParse(link).success) return { link: undefined, pointer: undefined, problems: [] };
   const linkPointer = parsePointer(link);
-  if ("problem" in linkPointer) return [{ field: "Link", message: linkPointer.problem }];
+  if ("problem" in linkPointer) return { link, pointer: undefined, problems: [{ field: "Link", message: linkPointer.problem }] };
   const { pointer } = linkPointer;
   const reason = valueByName["No pointer"];
   const problems = checkNoPointer(reason, pointer, status);
@@ -185,7 +194,7 @@ function checkPointer(valueByName: Record<string, string>, status: SourceStatus 
           "a verified entry's Link points at its quote: a text fragment (#:~:text=) on an HTML page, #page=N in a PDF; when no page holds the quote, add **No pointer**: <reason>",
       });
     }
-    return problems;
+    return { link, pointer, problems };
   }
   if (status === "from-memory") {
     problems.push({ field: "Link", message: "a from-memory entry carries no pointer (a text fragment or #page=): its quote is not checked against the text yet" });
@@ -199,7 +208,7 @@ function checkPointer(valueByName: Record<string, string>, status: SourceStatus 
       message: `its text fragment ${describeTextFragment(pointer)} is not in the Quote${orderNote}; a browser would open the top of the page`,
     });
   }
-  return problems;
+  return { link, pointer, problems };
 }
 
 /**

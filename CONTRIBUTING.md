@@ -74,7 +74,7 @@ A `verified` entry's Link points at its quote, so a reader who opens it lands on
 - in a PDF, `#page=N`;
 - when no page holds the quote, such as a print book, a seventh field `**No pointer**: <reason>`.
 
-A `secondary` entry may point at its quote; a `from-memory` entry carries no pointer, since nobody has checked its quote against the text yet. `npm run check` checks offline that each text fragment is in the entry's Quote.
+A `secondary` entry may point at its quote; a `from-memory` entry carries no pointer, since nobody has checked its quote against the text yet. `npm run check` checks offline that each text fragment is in the entry's Quote. After adding or changing a pointer, run `npm run check:pointers`: it fetches each page and reports any fragment the page does not hold. It reads live pages, which change, so it stays out of CI.
 
 Each entry's status says how it was checked:
 

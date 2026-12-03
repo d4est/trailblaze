@@ -7,6 +7,7 @@ import { checkRelativeLinks } from "./links.ts";
 import { lineOfGeneratedBlock, MAP_FILE, MISSING_MARKERS_MESSAGE, rebuildMap } from "./map.ts";
 import type { Problem } from "./problem.ts";
 import { checkReadmeShape } from "./readme-shape.ts";
+import { parseSources, type SourceEntry } from "./sources.ts";
 import { parseStacks, type Stack } from "./stacks.ts";
 import {
   COMBINE_FILE,
@@ -25,6 +26,8 @@ export { NO_PATTERN, type EvalCase } from "./evals.ts";
 export { QUESTIONS } from "./frontmatter.ts";
 export { findNodes, parseMarkdown, textOf, type MarkdownNode } from "./markdown.ts";
 export type { Problem } from "./problem.ts";
+export type { TextFragment } from "./pointer.ts";
+export type { SourceEntry } from "./sources.ts";
 
 const MISSING_MAP: Problem = { file: MAP_FILE, message: "is missing" };
 
@@ -87,6 +90,24 @@ export function buildMap(skillFolder: string): Problem[] {
   if (rebuilt === undefined) return [{ file: MAP_FILE, message: MISSING_MARKERS_MESSAGE }];
   writeSkillFile(skillFolder, { path: MAP_FILE, text: rebuilt });
   return [];
+}
+
+/**
+ * Reads the entries of every `sources.md` of a skill folder: each pattern's but the template's, whose
+ * entries are examples, then the skill folder's own.
+ *
+ * @param skillFolder - Path of the folder holding the skill's `patterns/` folder.
+ * @returns Each file that exists, by its path relative to the skill folder, with its entries in order.
+ */
+export function readSourceEntries(skillFolder: string): { path: string; entries: SourceEntry[] }[] {
+  const files = [
+    ...readPatternFolders(skillFolder).filter(({ folder }) => folder !== TEMPLATE_FOLDER).map(({ sources }) => sources),
+    readSkillFile(skillFolder, SOURCES_FILE),
+  ];
+  return files
+    .map(parseSources)
+    .filter(({ isMissing }) => !isMissing)
+    .map(({ path, entryByAnchor }) => ({ path, entries: [...entryByAnchor.values()] }));
 }
 
 /** The patterns and stacks of a skill folder that pass, and every problem found in them. */

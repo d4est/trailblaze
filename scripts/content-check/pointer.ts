@@ -12,7 +12,7 @@ export type Pointer =
     };
 
 /** The text a text fragment asks a browser to find, percent-decoded. */
-type TextFragment = {
+export type TextFragment = {
   /** The whole text, or where a range starts. */
   start: string;
   /** Where a range ends; `undefined` for a fragment of one text. */
