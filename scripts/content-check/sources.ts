@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { findHeadingAnchors, findNodes, parseMarkdown, startLine, textOf, type MarkdownNode } from "./markdown.ts";
+import { containsTextFragment, describeTextFragment, parsePointer, type Pointer } from "./pointer.ts";
 import type { Problem } from "./problem.ts";
 import { describeSchemaIssues, oneOf } from "./schema.ts";
 import type { SkillFile } from "./skill-folder.ts";
@@ -34,6 +35,7 @@ const sourceFieldsSchema = z.strictObject({
       `must quote at most ${QUOTE_MAX_CHARACTERS} characters; quotes rely on fair use`,
     ),
   Status: oneOf(SOURCE_STATUSES),
+  "No pointer": required.optional(),
 });
 
 /** One entry of a `sources.md`, as a footnote cites it. */
@@ -150,7 +152,67 @@ function checkEntryFields(
     problems.push(...schemaProblems.map((problem) => ({ ...problem, message: `entry "${name}": ${problem.message}` })));
   }
   const status = SOURCE_STATUSES.find((known) => known === valueByName["Status"]);
+  const fieldAt = (field: string) => ({ file: path, line: fields.find(({ name: known }) => known === field)?.line ?? headingLine });
+  const pointerProblems = checkPointer(valueByName, status).map(({ field, message }) => ({
+    ...fieldAt(field),
+    message: `entry "${name}": field "${field}": ${message}`,
+  }));
+  problems.push(...pointerProblems);
   return { status, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) };
+}
+
+/**
+ * Checks that an entry's Link points at its quote where its status asks for it: a verified entry
+ * needs a text fragment found in its Quote or `#page=`, unless **No pointer** gives the reason it has
+ * none; a from-memory entry may not carry one. A secondary entry need not point, but a text fragment it
+ * carries must be in its Quote too.
+ *
+ * @param valueByName - The entry's fields; a field the schema refused is skipped here.
+ */
+function checkPointer(valueByName: Record<string, string>, status: SourceStatus | undefined): { field: string; message: string }[] {
+  const link = valueByName["Link"];
+  if (link === undefined || !sourceFieldsSchema.shape.Link.safeParse(link).success) return [];
+  const linkPointer = parsePointer(link);
+  if ("problem" in linkPointer) return [{ field: "Link", message: linkPointer.problem }];
+  const { pointer } = linkPointer;
+  const reason = valueByName["No pointer"];
+  const problems = checkNoPointer(reason, pointer, status);
+  if (pointer === undefined) {
+    if (status === "verified" && reason === undefined) {
+      problems.push({
+        field: "Link",
+        message:
+          "a verified entry's Link points at its quote: a text fragment (#:~:text=) on an HTML page, #page=N in a PDF; when no page holds the quote, add **No pointer**: <reason>",
+      });
+    }
+    return problems;
+  }
+  if (status === "from-memory") {
+    problems.push({ field: "Link", message: "a from-memory entry carries no pointer (a text fragment or #page=): its quote is not checked against the text yet" });
+  }
+  const quote = valueByName["Quote"];
+  const quoteText = quote !== undefined && sourceFieldsSchema.shape.Quote.safeParse(quote).success ? QUOTE_WITH_LOCATION.exec(quote)?.[1] : undefined;
+  if (pointer.kind === "text" && quoteText !== undefined && !containsTextFragment(quoteText, pointer)) {
+    const orderNote = pointer.end === undefined ? "" : ", start before end";
+    problems.push({
+      field: "Link",
+      message: `its text fragment ${describeTextFragment(pointer)} is not in the Quote${orderNote}; a browser would open the top of the page`,
+    });
+  }
+  return problems;
+}
+
+/**
+ * Checks where **No pointer** may stand: on a verified entry only, since only its Link must point, and
+ * never beside a pointer, since its reason would then be false.
+ *
+ * @param reason - The field's value, `undefined` when the entry has none; an empty one is the schema's to report.
+ */
+function checkNoPointer(reason: string | undefined, pointer: Pointer | undefined, status: SourceStatus | undefined): { field: string; message: string }[] {
+  if (!reason) return [];
+  if (status !== "verified") return [{ field: "No pointer", message: "only a verified entry says it has no pointer" }];
+  if (pointer !== undefined) return [{ field: "No pointer", message: "the Link already points at the quote" }];
+  return [];
 }
 
 /** Reads a `**Field**: value` list item; `undefined` when the item has another shape. */

@@ -118,7 +118,7 @@ export function validSourceFields(): Record<string, string> {
     Author: "Jane Smith",
     Title: "Example Title",
     Year: "2001",
-    Link: "https://example.org/example-title",
+    Link: "https://example.org/example-title#:~:text=A%20short%20verbatim%20quote",
     Quote: '"A short verbatim quote that grounds the claim." (chapter 2, p. 14)',
     Status: "verified",
   };

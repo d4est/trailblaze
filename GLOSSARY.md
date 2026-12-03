@@ -48,6 +48,10 @@ _Avoid_: Fact, assertion
 How a claim's source was checked: `verified` (primary text read), `secondary` (taken from a reputable secondary source), `from-memory` (not checked yet).
 _Avoid_: Confidence, reliability
 
+**Pointer**:
+The part of a source entry's Link that leads to the quote inside its page: a text fragment (`#:~:text=`) on an HTML page, `#page=N` in a PDF. Every `verified` entry has one, or says why not under **No pointer**.
+_Avoid_: Anchor, deep link
+
 **Pattern status**:
 `draft` (may hold from-memory claims) or `reviewed` (every claim verified or secondary).
 _Avoid_: Maturity, stage

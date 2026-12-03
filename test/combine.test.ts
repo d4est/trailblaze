@@ -14,7 +14,7 @@ test("a footnote in combine.md with no definition fails with file and footnote l
 test("claims in combine.md footnoted to entries of the skill folder's sources.md pass, from-memory ones too", () => {
   const skillFolder = writeSkillFolder({
     "combine.md": "# Combine\n\nOne pattern per question per place.[^r2]\n\n[^r2]: [Smith 2001](sources.md#smith-2001)\n",
-    "sources.md": sourcesFile([sourceEntry("Smith 2001", { Status: "from-memory" })]),
+    "sources.md": sourcesFile([sourceEntry("Smith 2001", { Link: "https://example.org/example-title", Status: "from-memory" })]),
   });
 
   const result = runCheck(skillFolder);

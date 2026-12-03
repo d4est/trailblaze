@@ -94,7 +94,7 @@ test("footnote marks inside code are not footnotes", () => {
 });
 
 test("a reviewed pattern citing a from-memory source fails; the same pattern as draft passes", () => {
-  const fromMemory = { [SOURCES]: sourcesFile([sourceEntry("Smith 2001", { Status: "from-memory" })]) };
+  const fromMemory = { [SOURCES]: sourcesFile([sourceEntry("Smith 2001", { Link: "https://example.org/example-title", Status: "from-memory" })]) };
   const reviewed = writeSkillFolder(hexagonalClaiming(CITED_CLAIM, { status: "reviewed" }, fromMemory));
   const draft = writeSkillFolder(hexagonalClaiming(CITED_CLAIM, { status: "draft" }, fromMemory));
 

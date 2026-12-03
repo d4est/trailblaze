@@ -66,7 +66,15 @@ Ports keep the core free of adapters.[^1]
 
 A claim says no more than its quotes. Narrow the claim to what the quote says, or cite a second entry for the rest; a sentence no quote backs is either plain rule text, such as "pick one", or cut.
 
-Each entry is a level-3 heading under `## Entries` with exactly six fields: **Author**, **Title**, **Year** (four digits), **Link** (http or https), **Quote** and **Status**. The quote is verbatim, in double quotes, followed by its location in parentheses, such as `"…" (chapter 2, p. 14)`. Two quotes from one source are two entries. The template's `sources.md` shows the format.
+Each entry is a level-3 heading under `## Entries` with six fields: **Author**, **Title**, **Year** (four digits), **Link** (http or https), **Quote** and **Status**. The quote is verbatim, in double quotes, followed by its location in parentheses, such as `"…" (chapter 2, p. 14)`. Two quotes from one source are two entries. The template's `sources.md` shows the format.
+
+A `verified` entry's Link points at its quote, so a reader who opens it lands on the quote:
+
+- on an HTML page, a text fragment: `#:~:text=` and words of the quote, or `start,end` for a long one, such as `https://example.org/page#:~:text=Allow%20an%20application,its%20eventual%20devices`. Inside its text, write `-`, `,` and `&` as `%2D`, `%2C` and `%26`. Each term ends on a word, not on punctuation: a GitHub autolink drops a trailing `.` from the URL. Copy the quote marks from the page: a browser does not take ’ for ', and a fragment it cannot find opens the top of the page without a word;
+- in a PDF, `#page=N`;
+- when no page holds the quote, such as a print book, a seventh field `**No pointer**: <reason>`.
+
+A `secondary` entry may point at its quote; a `from-memory` entry carries no pointer, since nobody has checked its quote against the text yet. `npm run check` checks offline that each text fragment is in the entry's Quote.
 
 Each entry's status says how it was checked:
 
@@ -102,7 +110,7 @@ It runs every content check on `skills/patterns/` and on the eval file, and prin
 - a stack names at least two patterns, each under its own primary question;
 - the committed map equals a fresh `npm run build:map`;
 - README sections are present and in order, and the FAQ list matches the `faq.md` headings;
-- every footnote of a pattern or of `combine.md` resolves to an entry of the `sources.md` beside it, every entry has its six fields, and a `reviewed` pattern cites no `from-memory` entry;
+- every footnote of a pattern or of `combine.md` resolves to an entry of the `sources.md` beside it, every entry has its six fields, every `verified` entry points at its quote or says why not, each text fragment is in its entry's Quote, and a `reviewed` pattern cites no `from-memory` entry;
 - every relative link in the skill folder points to a file that exists, and its `#` part to a heading there;
 - the eval file matches its format.
 
