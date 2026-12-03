@@ -56,3 +56,13 @@ Choices a session made that later sessions build on, smaller than an ADR. A sess
 
 - **The agent under test loads no user setup.** The default agent adds `--setting-sources project` (Session 3), which closes Session 5's last entry. A real run from an empty folder (Claude Code 2.1.334), with a marker line added to the runner's global CLAUDE.md for the run: with the flag, the agent listed `trailblaze:patterns` and only Claude Code's built-in skills, and could not repeat the marker; without it, it repeated the marker and listed every personal skill shown to the agent and every plugin. `--safe-mode` drops `--plugin-dir` too, and `--bare` needs an API key, so neither fits.
 - **Without the flag, a `~/.claude/skills/patterns` symlink hides the plugin's skill**: that run listed a bare `patterns` and no `trailblaze:patterns`. The symlink was made for #11's install check on 2026-12-02, after Session 5's pilot (2026-11-25), so that pilot did not read the skill through it.
+
+## Session 7: #25
+
+- **Every `verified` entry points at its quote**: a text fragment (`#:~:text=`) on an HTML page, `#page=N` in a PDF, or a seventh field `**No pointer**: <reason>`. A `secondary` entry may carry a pointer; a `from-memory` one may not, since nobody has checked its quote against the text.
+- **Two checks, two rules for quote marks.** `npm run check` finds each fragment in the entry's Quote with curly and straight quote marks taken as one, so the Quote may keep its own typography. `npm run check:pointers` finds it in the live page as a browser does, where ’ is not ', so a fragment copies the page's own characters.
+- **`npm run check:pointers` is run by hand**, outside CI and `npm run check`: it reads live pages, which change and go away (owner, 2026-12-03). It names itself in its User-Agent: on 2026-12-03 a Chrome-like one got HTTP 403 from Palermo's site, and the plain one found all 61 pointers.
+- **c2's wiki is read from its JSON copy** (`https://c2.com/wiki/remodel/pages/<Name>`): the page draws its text with JavaScript, so its HTML holds none. Its entries still carry fragments (owner, 2026-12-03).
+- **A fragment's terms end on a word**, never on punctuation: a GitHub autolink drops a trailing `.` from the URL. Long quotes take `start,end`, the start made long enough to be found once on its page.
+- **The template shows both kinds**: `Smith 2001` stays `from-memory` with no pointer, and `Jones 2010` is `verified` with a fragment (owner, 2026-12-03).
+- **The pointer kind follows the Link's file type as guidance only.** #25's table (a PDF Link takes `#page=N`, an HTML page a text fragment) is what a contributor follows; the offline check does not tie the pointer kind to the Link's file type (owner, 2026-12-03).
