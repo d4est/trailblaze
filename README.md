@@ -17,7 +17,7 @@ The skill then shows up as `trailblaze:patterns`.
 
 ## Working on trailblaze
 
-Node 24 and npm. After cloning, run `npm ci` and `git config core.hooksPath .githooks`, so every commit first runs what CI runs: the type check, the tests, `npm run check` and `npm run check:version`. [CONTRIBUTING](CONTRIBUTING.md) says where content goes, how sources are cited, and how to run the check and the routing evals.
+Node 24 and npm. After cloning, run `npm ci` and `git config core.hooksPath .githooks`, so every commit first runs what CI runs: the type check, the tests, `npm run check` and `npm run check:version` (a content-only commit skips the first two; see CONTRIBUTING). [CONTRIBUTING](CONTRIBUTING.md) says where content goes, how sources are cited, and how to run the check and the routing evals.
 
 ## Licenses
 

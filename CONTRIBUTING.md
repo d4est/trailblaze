@@ -20,7 +20,7 @@ npm ci
 git config core.hooksPath .githooks
 ```
 
-The second line turns on the pre-commit hook, which runs what CI runs: the type check, the tests, `npm run check` and `npm run check:version`.
+The second line turns on the pre-commit hook, which runs what CI runs: the type check, the tests, `npm run check` and `npm run check:version`. A commit that changes only a pattern's own folder, `docs/` or a changeset skips the type check and the tests, since no test reads those files; CI still runs them.
 
 ## Where content goes
 

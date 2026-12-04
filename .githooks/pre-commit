@@ -2,9 +2,23 @@
 # Runs what CI runs, on the working tree, before each commit and each commit a fold replays.
 # Enable once per clone: git config core.hooksPath .githooks
 set -euo pipefail
-npm run -s typecheck
-# The reporter goes in NODE_OPTIONS: `npm test -- <flag>` puts the flag after the test files,
-# where node hands it to the tests instead of the runner.
-NODE_OPTIONS=--test-reporter=dot npm test --silent
+
+# A commit that changes only content no test reads (a pattern's own folder, docs, a changeset)
+# skips the type check and the tests, which take minutes; CI still runs them on every push.
+# The tests read skills/patterns/SKILL.md, the templates and .changeset/config.json, so a change
+# there runs them.
+content_only=yes
+while IFS= read -r path; do
+  if [[ ! $path =~ ^(docs/.*|\.changeset/[^/]+\.md|skills/patterns/patterns/[^_/][^/]*/.*)$ || $path == *.ts ]]; then
+    content_only=no
+  fi
+done < <(git diff --cached --name-only)
+
+if [[ $content_only == no ]]; then
+  npm run -s typecheck
+  # The reporter goes in NODE_OPTIONS: `npm test -- <flag>` puts the flag after the test files,
+  # where node hands it to the tests instead of the runner.
+  NODE_OPTIONS=--test-reporter=dot npm test --silent
+fi
 npm run -s check
 npm run -s check:version
