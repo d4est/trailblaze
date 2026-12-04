@@ -33,7 +33,9 @@ A problem stated as pain, such as "deploys block each other", leads to the quest
 
 ### deployment
 
-No pattern answers this question yet.
+| Pattern | Kind | Enters when | Avoid when | Also touches | Status |
+| --- | --- | --- | --- | --- | --- |
+| [microservices](patterns/microservices/README.md) | style | several teams must develop, test and deploy their parts independently of one another; the system has grown too big and complex to modify and deploy as one unit; parts of the system differ in resource, availability or security requirements and must run and scale apart | the team cannot provision a server in hours, monitor its services and deploy each one quickly; the system is simple enough to manage as one deployable, such as a small team on a small project; the system is new and the boundaries between its parts are not known yet | data, communication | reviewed |
 
 ### communication
 
