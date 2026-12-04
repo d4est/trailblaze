@@ -42,3 +42,33 @@
   expect:
     edges: [none]
   avoid: [hexagonal]
+
+- id: teams-blocked-by-one-release
+  prompt: >-
+    Our marketplace is one Rails application, worked on by six teams: catalog, search, checkout,
+    payments, shipping and accounts. Every release bundles all six teams' changes, so a bug in
+    search holds back a checkout fix for a week. The domains have been stable for five years. We
+    provision servers with Terraform in minutes, have central monitoring and alerting, and our
+    pipeline deploys several times a day. How should we deploy the system?
+  expect:
+    deployment: [microservices]
+
+- id: too-big-to-deploy
+  prompt: >-
+    Our insurance platform is a single Java deployable of two million lines, owned by eight teams.
+    A build takes two hours, a change to claims needs the whole platform retested and redeployed,
+    and nobody dares deploy more than once a month. Policies, claims, billing and reporting have
+    clear, long-standing boundaries. Ops can provision environments in minutes, every component
+    is monitored, and deployment is automated. How should we deploy the platform?
+  expect:
+    deployment: [microservices]
+
+- id: new-product-three-developers
+  prompt: >-
+    Three of us are starting a new product for booking yoga classes. We do not yet know which
+    features users will want, and the parts of the product will change as we learn. We deploy by
+    hand to one virtual machine and have no monitoring yet. Should we build it as microservices
+    from the start?
+  expect:
+    deployment: [none]
+  avoid: [microservices]
