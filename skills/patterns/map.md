@@ -57,7 +57,9 @@ No pattern answers this question yet.
 
 ### data
 
-No pattern answers this question yet.
+| Pattern | Kind | Enters when | Avoid when | Also touches | Status |
+| --- | --- | --- | --- | --- | --- |
+| [cqrs](patterns/cqrs/README.md) | pattern | the domain is complex enough that one model for updates and reads does neither well; many users act on the same data at once, so data shown to one user is often already changed by another; reads and writes carry very different loads and must be scaled apart | the domain fits create, read, update and delete, and its update and read sides overlap enough to share one model; it would be applied to the whole system rather than to one bounded context; the only need is demanding queries or reports over a domain that otherwise fits one model | communication | reviewed |
 
 ### presentation
 
