@@ -72,3 +72,44 @@
   expect:
     deployment: [none]
   avoid: [microservices]
+
+- id: agents-book-the-same-seats
+  prompt: >-
+    Our airline booking context lets two hundred travel agents book and change seats on the same
+    flights at once. The booking rules are complex: fare classes, holds, overbooking limits and
+    group bookings. The agents' screens show seat maps and fare tables that are often already out
+    of date when they click, and the rules model has grown so many fields for the screens that
+    nobody can change it safely. How should this context model the data it updates and the data it
+    shows?
+  expect:
+    data: [cqrs]
+
+- id: underwriting-rules-and-dashboards
+  prompt: >-
+    The underwriting context of our insurance platform applies hundreds of rules when a policy is
+    written or changed, a few thousand writes a day. The same data feeds dashboards, searches and
+    reports read about a million times a day, each wanting its own shape, and the queries are
+    slowing the writes down. One domain model serves both today and does neither well. How should
+    the underwriting context hold its data for writes and for reads?
+  expect:
+    data: [cqrs]
+
+- id: crud-admin-panel
+  prompt: >-
+    Two of us maintain an internal admin panel where staff create, view, edit and delete supplier
+    records: name, address, contacts and payment terms. Each record is edited by one person at a
+    time, the screens show the fields as they are stored, and the load is a few hundred requests a
+    day. Should we separate the write model from the read model?
+  expect:
+    data: [none]
+  avoid: [cqrs]
+
+- id: crud-shop-with-monthly-reports
+  prompt: >-
+    Our small online shop keeps products, customers and orders in one PostgreSQL database, edited
+    through simple forms; each customer only changes their own orders. Finance now wants heavy
+    monthly sales reports that slow the database down while they run. Should we split the shop
+    into a command model and a separate query model?
+  expect:
+    data: [none]
+  avoid: [cqrs]
