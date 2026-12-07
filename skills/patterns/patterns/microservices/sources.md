@@ -1,6 +1,6 @@
 # Sources: Microservices
 
-One entry per source, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Lewis and Fowler 2014, definition` is `[Lewis and Fowler 2014, definition](sources.md#lewis-and-fowler-2014-definition)`. Two quotes from one source are two entries; Fowler's three 2015 articles (Microservice Premium, Monolith First, Microservice Trade-Offs) share the name `Fowler 2015`, and their labels keep them apart, so check an entry's Title before citing it. Every page was read live on 2026-12-04. Lewis and Fowler's article is quoted from its copy on martinfowler.com, dated 25 March 2014; its footnotes appear twice on the page, inline and at the end, and a fragment lands on the inline copy. Tilkov's "Don't start with a monolith" is a guest article on Fowler's site: Tilkov did not originate the style, and the article states one side of the monolith-first disagreement, so it ranks below the original authors and grounds no *Enters when / Avoid when* claim. Richardson ranks as an original author, since microservices.io is his own site, where he wrote the Microservice Architecture pattern. Richardson's microservices.io pages carry no publication date, so they take the year they were read (2026), as living documents do. Fowler's Strangler Fig page is the 2024 rewrite at the URL of his 2004 post; it speaks of legacy modernization and never names microservices, so a claim tying it to microservices also cites Richardson's strangler application entry. Vogels writes on his own blog, though he is Amazon's CTO: his entries rank as a blog and only illustrate.
+One entry per source, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Lewis and Fowler 2014, definition` is `[Lewis and Fowler 2014, definition](sources.md#lewis-and-fowler-2014-definition)`. Two quotes from one source are two entries; Fowler's three 2015 articles and Richardson's microservices.io pages each carry a few words of their title in the entry name, such as `Fowler 2015 Premium` for Microservice Premium. Every page was read live on 2026-12-04. Lewis and Fowler's article is quoted from its copy on martinfowler.com, dated 25 March 2014; its footnotes appear twice on the page, inline and at the end, and a fragment lands on the inline copy. Tilkov's "Don't start with a monolith" is a guest article on Fowler's site: Tilkov did not originate the style, and the article states one side of the monolith-first disagreement, so it ranks below the original authors and grounds no *Enters when / Avoid when* claim. Richardson ranks as an original author, since microservices.io is his own site, where he wrote the Microservice Architecture pattern. Richardson's microservices.io pages carry no publication date, so they take the year they were read (2026), as living documents do. Fowler's Strangler Fig page is the 2024 rewrite at the URL of his 2004 post; it speaks of legacy modernization and never names microservices, so a claim tying it to microservices also cites Richardson's strangler application entry. Vogels writes on his own blog, though he is Amazon's CTO: his entries rank as a blog and only illustrate.
 
 Rank: original author > edited book or paper > major vendor docs > blogs. Blogs illustrate only and never ground *Enters when / Avoid when*.
 
@@ -267,7 +267,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Give yourself time to do this, learn from it, and grow more capability before you ramp up your number of services." (after the list, following "Deploy this system and use it in production", on a first system using a handful of microservices)
 - **Status**: verified
 
-### Fowler 2015, premium
+### Fowler 2015 Premium, premium
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Premium
@@ -276,7 +276,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "not realizing that microservices introduce complexity on their own account. This adds a premium to a project's cost and risk - one that often gets projects into serious trouble." (first paragraph)
 - **Status**: verified
 
-### Fowler 2015, fulcrum
+### Fowler 2015 Premium, fulcrum
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Premium
@@ -285,7 +285,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "The fulcrum of whether or not to use microservices is the complexity of the system you're contemplating." (third paragraph)
 - **Status**: verified
 
-### Fowler 2015, primary guideline
+### Fowler 2015 Premium, primary guideline
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Premium
@@ -294,7 +294,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "So my primary guideline would be don't even consider microservices unless you have a system that's too complex to manage as a monolith. The majority of software systems should be built as a single monolithic application." (fourth paragraph)
 - **Status**: verified
 
-### Fowler 2015, sources of complexity
+### Fowler 2015 Premium, sources of complexity
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Premium
@@ -303,7 +303,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "The complexity that drives us to microservices can come from many sources including dealing with large teams 2, multi-tenancy, supporting many user interaction models, allowing different business functions to evolve independently, and scaling." (fifth paragraph; the "2" is the page's footnote marker)
 - **Status**: verified
 
-### Fowler 2015, sheer size
+### Fowler 2015 Premium, sheer size
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Premium
@@ -312,7 +312,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "But the biggest factor is that of sheer size - people finding they have a monolith that's too big to modify and deploy." (fifth paragraph)
 - **Status**: verified
 
-### Fowler 2015, inverse Conway
+### Fowler 2015 Premium, inverse Conway
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Premium
@@ -321,7 +321,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Some examples of microservice usage had organizations deliberately split themselves into small, loosely coupled groups in order to push the software into a similar modular structure - a notion that's called the Inverse Conway Maneuver." (footnote 2)
 - **Status**: verified
 
-### Fowler 2015, well-defined modules
+### Fowler 2015 Premium, well-defined modules
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Premium
@@ -330,7 +330,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Yet there's no reason why you can't make a single monolith with well defined module boundaries." (on arguments for microservices)
 - **Status**: verified
 
-### Fowler 2015, successful stories
+### Fowler 2015 Monolith First, successful stories
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -339,7 +339,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Almost all the successful microservice stories have started with a monolith that got too big and was broken up" (opening)
 - **Status**: verified
 
-### Fowler 2015, from scratch
+### Fowler 2015 Monolith First, from scratch
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -348,7 +348,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Almost all the cases where I've heard of a system that was built as a microservice system from scratch, it has ended up in serious trouble." (opening)
 - **Status**: verified
 
-### Fowler 2015, monolith first
+### Fowler 2015 Monolith First, monolith first
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -357,7 +357,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "This leads to a powerful argument for a monolith-first strategy, where you should build a new application as a monolith initially, even if you think it's likely that it will benefit from a microservices architecture later on." (second paragraph)
 - **Status**: verified
 
-### Fowler 2015, stable boundaries
+### Fowler 2015 Monolith First, stable boundaries
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -366,7 +366,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "But even experienced architects working in familiar domains have great difficulty getting boundaries right at the beginning." (on the second issue with starting with microservices)
 - **Status**: verified
 
-### Fowler 2015, peel off at the edges
+### Fowler 2015 Monolith First, peel off at the edges
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -375,7 +375,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "A more common approach is to start with a monolith and gradually peel off microservices at the edges." (ways to execute a monolith-first strategy)
 - **Status**: verified
 
-### Fowler 2015, can't be broken apart
+### Fowler 2015 Monolith First, can't be broken apart
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -384,7 +384,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Most systems acquire too many dependencies between their modules, and thus can't be sensibly broken apart." (footnote 1)
 - **Status**: verified
 
-### Fowler 2015, coarse-grained services
+### Fowler 2015 Monolith First, coarse-grained services
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -393,7 +393,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Another route I've run into is to start with just a couple of coarse-grained services, larger than those you expect to end up with." (ways to execute a monolith-first strategy)
 - **Status**: verified
 
-### Fowler 2015, system replacements
+### Fowler 2015 Monolith First, system replacements
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -402,7 +402,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "This is especially viable for system replacements where you have a better chance of coming up with stable-enough boundaries early." (the counter argument)
 - **Status**: verified
 
-### Fowler 2015, team experience
+### Fowler 2015 Monolith First, team experience
 
 - **Author**: Martin Fowler
 - **Title**: Monolith First
@@ -411,7 +411,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Although the evidence is sparse, I feel that you shouldn't start with microservices unless you have reasonable experience of building a microservices system in the team." (the counter argument)
 - **Status**: verified
 
-### Fowler 2015, strong module boundaries
+### Fowler 2015 Trade-Offs, strong module boundaries
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -420,7 +420,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Microservices reinforce modular structure, which is particularly important for larger teams." (summary, Strong Module Boundaries)
 - **Status**: verified
 
-### Fowler 2015, distribution
+### Fowler 2015 Trade-Offs, distribution
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -429,7 +429,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Distributed systems are harder to program, since remote calls are slow and are always at risk of failure." (summary, Distribution)
 - **Status**: verified
 
-### Fowler 2015, eventual consistency
+### Fowler 2015 Trade-Offs, eventual consistency
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -438,7 +438,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Maintaining strong consistency is extremely difficult for a distributed system, which means everyone has to manage eventual consistency." (summary, Eventual Consistency)
 - **Status**: verified
 
-### Fowler 2015, operational complexity
+### Fowler 2015 Trade-Offs, operational complexity
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -447,7 +447,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "You need a mature operations team to manage lots of services, which are being redeployed regularly." (summary, Operational Complexity)
 - **Status**: verified
 
-### Fowler 2015, data through the API
+### Fowler 2015 Trade-Offs, data through the API
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -456,7 +456,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "One of the key characteristics of microservices is Decentralized Data Management, which says that each service manages its own database and any other service must go through the service's API to get at it." (Strong Module Boundaries)
 - **Status**: verified
 
-### Fowler 2015, wrong boundaries
+### Fowler 2015 Trade-Offs, wrong boundaries
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -465,7 +465,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "This advantage becomes a handicap if you don't get your boundaries right." (Strong Module Boundaries)
 - **Status**: verified
 
-### Fowler 2015, coordinated deployments
+### Fowler 2015 Trade-Offs, coordinated deployments
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -474,7 +474,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "The ability to deploy services independently is part of the definition of microservices. So it's reasonable to say that a suite of services that must have its deployments coordinated is not a microservice architecture." (footnote 2)
 - **Status**: verified
 
-### Fowler 2015, complexity shifted
+### Fowler 2015 Trade-Offs, complexity shifted
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -483,7 +483,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "But the danger is that complexity isn't eliminated, it's merely shifted around to the interconnections between services." (Operational Complexity)
 - **Status**: verified
 
-### Fowler 2015, selective scaling
+### Fowler 2015 Trade-Offs, selective scaling
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -492,7 +492,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "However I'm struggling to recall a decent experience report that convinced me that it was actually more efficient to do this selective scaling compared to doing cookie-cutter scaling by copying the full application." (Secondary Factors)
 - **Status**: verified
 
-### Fowler 2015, testing
+### Fowler 2015 Trade-Offs, testing
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -501,7 +501,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "While this is a true difficulty - part of the greater complexity of a distributed application - there are good approaches to testing with microservices." (Secondary Factors)
 - **Status**: verified
 
-### Fowler 2015, not a binary choice
+### Fowler 2015 Trade-Offs, not a binary choice
 
 - **Author**: Martin Fowler
 - **Title**: Microservice Trade-Offs
@@ -564,7 +564,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Like the fig, it begins with small additions, often new features, that are built on top of, yet separate to the legacy code base." (fourth paragraph)
 - **Status**: verified
 
-### Richardson 2026, definition
+### Richardson 2026 Home, definition
 
 - **Author**: Chris Richardson
 - **Title**: What are microservices? (microservices.io home page)
@@ -573,7 +573,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Microservices - also known as the microservice architecture - is an architectural style that structures an application as a collection of two or more services that are:" (What are microservices?; the list that follows reads "Independently deployable", "Loosely coupled")
 - **Status**: verified
 
-### Richardson 2026, monolith is not an anti-pattern
+### Richardson 2026 Home, monolith is not an anti-pattern
 
 - **Author**: Chris Richardson
 - **Title**: What are microservices? (microservices.io home page)
@@ -582,7 +582,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "The monolithic architecture is not an anti-pattern. It’s a good choice for small teams and small projects." (Incrementally refactor a monolith to microservices)
 - **Status**: verified
 
-### Richardson 2026, outgrow
+### Richardson 2026 Home, outgrow
 
 - **Author**: Chris Richardson
 - **Title**: What are microservices? (microservices.io home page)
@@ -591,7 +591,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "But if you outgrow your monolithic architecture, you need to refactor it to services using the Strangler Fig pattern." (Incrementally refactor a monolith to microservices)
 - **Status**: verified
 
-### Richardson 2026, distributed monolith
+### Richardson 2026 Home, distributed monolith
 
 - **Author**: Chris Richardson
 - **Title**: What are microservices? (microservices.io home page)
@@ -600,7 +600,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "If you get it wrong you risk creating a distributed monolith, which will slow down software delivery." (Design microservices using Assemblage)
 - **Status**: verified
 
-### Richardson 2026, problem
+### Richardson 2026 Microservice Architecture, problem
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -609,7 +609,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "How to organize the subdomains into one or more deployable/executable components?" (Problem)
 - **Status**: verified
 
-### Richardson 2026, solution
+### Richardson 2026 Microservice Architecture, solution
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -618,7 +618,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Design an architecture that structures the application as a set of two or more independently deployable, loosely coupled, components, a.k.a. services." (Solution)
 - **Status**: verified
 
-### Richardson 2026, context
+### Richardson 2026 Microservice Architecture, context
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -627,7 +627,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "You need to deliver changes rapidly, frequently and reliably - as measured by the DORA metrics - in order for your business to thrive" (Context)
 - **Status**: verified
 
-### Richardson 2026, team autonomy
+### Richardson 2026 Microservice Architecture, team autonomy
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -636,7 +636,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Team autonomy - a team needs to be able to develop, test and deploy their software independently of other teams" (Forces, dark energy)
 - **Status**: verified
 
-### Richardson 2026, segregate by characteristics
+### Richardson 2026 Microservice Architecture, segregate by characteristics
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -645,7 +645,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Segregate by characteristics - e.g. resource requirements to improve scalability, their availability requirements to improve availability, their security requirements to improve security, etc." (Forces, dark energy)
 - **Status**: verified
 
-### Richardson 2026, own pipeline
+### Richardson 2026 Microservice Architecture, own pipeline
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -654,7 +654,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "In order to be independently deployable each service typically has its own source code repository and its own deployment pipeline, which builds, tests and deploys the service." (Solution)
 - **Status**: verified
 
-### Richardson 2026, eventually consistent transactions
+### Richardson 2026 Microservice Architecture, eventually consistent transactions
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -663,7 +663,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Some operations might need to be implemented using complex, eventually consistent (non-ACID) transaction management since loose coupling requires each service to have its own database." (Resulting context, Drawbacks)
 - **Status**: verified
 
-### Richardson 2026, lockstep changes
+### Richardson 2026 Microservice Architecture, lockstep changes
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -672,7 +672,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Risk of tight design-time coupling between services, which requires time consuming lockstep changes" (Resulting context, Drawbacks)
 - **Status**: verified
 
-### Richardson 2026, runtime coupling
+### Richardson 2026 Microservice Architecture, runtime coupling
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -681,7 +681,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Some distributed operations might involve tight runtime coupling between services, which reduces their availability." (Resulting context, Drawbacks)
 - **Status**: verified
 
-### Richardson 2026, asynchronous messaging
+### Richardson 2026 Microservice Architecture, asynchronous messaging
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -690,7 +690,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "The Saga, Command-side replica and CQRS patterns use asynchronous messaging." (Issues, Designing distributed operations)
 - **Status**: verified
 
-### Richardson 2026, service-oriented
+### Richardson 2026 Microservice Architecture, service-oriented
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Microservice Architecture
@@ -699,7 +699,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "In order to scale they migrated to a service-oriented architecture consisting of hundreds of backend services." (Known uses, on Amazon.com)
 - **Status**: verified
 
-### Richardson 2026, monolith solution
+### Richardson 2026 Monolithic Architecture, monolith solution
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Monolithic Architecture
@@ -708,7 +708,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Design an architecture that structures the application as a single deployable/executable component that uses a single database." (Solution)
 - **Status**: verified
 
-### Richardson 2026, drawbacks grow
+### Richardson 2026 Monolithic Architecture, drawbacks grow
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Monolithic Architecture
@@ -717,7 +717,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "These drawbacks become more severe as the application grows in size and complexity and the number of teams developing it increases." (Resulting context, Drawbacks)
 - **Status**: verified
 
-### Richardson 2026, private data
+### Richardson 2026 Database per service, private data
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Database per service
@@ -726,7 +726,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Keep each microservice’s persistent data private to that service and accessible only via its API." (Solution)
 - **Status**: verified
 
-### Richardson 2026, grants
+### Richardson 2026 Database per service, grants
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Database per service
@@ -735,7 +735,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "You could, for example, assign a different database user id to each service and use a database access control mechanism such as grants." (Solution)
 - **Status**: verified
 
-### Richardson 2026, no server per service
+### Richardson 2026 Database per service, no server per service
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Database per service
@@ -744,7 +744,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "You do not need to provision a database server for each service." (Solution)
 - **Status**: verified
 
-### Richardson 2026, business capabilities
+### Richardson 2026 Decompose, business capabilities
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Decompose by business capability
@@ -753,7 +753,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Define services corresponding to business capabilities." (Solution)
 - **Status**: verified
 
-### Richardson 2026, strangler
+### Richardson 2026 Strangler application, strangler
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Strangler application
@@ -762,7 +762,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Modernize an application by incrementally developing a new (strangler) application around the legacy application." (Solution)
 - **Status**: verified
 
-### Richardson 2026, contract test
+### Richardson 2026 Contract Test, contract test
 
 - **Author**: Chris Richardson
 - **Title**: Pattern: Service Integration Contract Test
@@ -782,8 +782,8 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 
 ## Disagreements
 
-- **Should a new system start as a monolith?** [Fowler 2015, monolith first](#fowler-2015-monolith-first) argues for building "a new application as a monolith initially", resting on [Fowler 2015, successful stories](#fowler-2015-successful-stories), [Fowler 2015, from scratch](#fowler-2015-from-scratch) and [Fowler 2015, stable boundaries](#fowler-2015-stable-boundaries), and [Fowler 2015, primary guideline](#fowler-2015-primary-guideline) holds that most systems should stay monolithic; [Tilkov 2015, don't start with a monolith](#tilkov-2015-dont-start-with-a-monolith) holds that starting with one "is usually exactly the wrong thing to do", and [Tilkov 2015, carve up early](#tilkov-2015-carve-up-early) that the start is "exactly the time" to carve the system up. [Tilkov 2015, large enough](#tilkov-2015-large-enough) limits this to a system large enough, and [Tilkov 2015, second version](#tilkov-2015-second-version) names rebuilding an existing system as the ideal; [Fowler 2015, system replacements](#fowler-2015-system-replacements) reports that case as the counter argument, calling starting with services "especially viable for system replacements".
-- **Can a monolith be split into services later?** [Fowler 2015, peel off at the edges](#fowler-2015-peel-off-at-the-edges) and [Richardson 2026, outgrow](#richardson-2026-outgrow) describe moving from a monolith to services step by step; [Tilkov 2015, hard to split](#tilkov-2015-hard-to-split) holds it is "extremely hard", and Fowler himself grants in [Fowler 2015, can't be broken apart](#fowler-2015-cant-be-broken-apart) that most systems "can't be sensibly broken apart", while [Lewis and Fowler 2014, in-process interface](#lewis-and-fowler-2014-in-process-interface) warns that a good in-process interface "is usually not a good service interface".
-- **Are microservices a form of SOA?** [Lewis and Fowler 2014, SOA means too many things](#lewis-and-fowler-2014-soa-means-too-many-things) holds that what is usually called SOA is "significantly different" from the style, and [Lewis and Fowler 2014, reject the SOA label](#lewis-and-fowler-2014-reject-the-soa-label) reports that some advocates reject the label; [Lewis and Fowler 2014, fine grained SOA](#lewis-and-fowler-2014-fine-grained-soa) records Netflix calling it "fine grained SOA", and [Richardson 2026, service-oriented](#richardson-2026-service-oriented) lists Amazon's move to "a service-oriented architecture" as a known use of microservices.
-- **Is scaling parts apart a reason to choose microservices?** [Richardson 2026, segregate by characteristics](#richardson-2026-segregate-by-characteristics) counts scalability among the forces for splitting, and [Lewis and Fowler 2014, scaling](#lewis-and-fowler-2014-scaling) names scaling the whole monolith as a frustration; [Fowler 2015, selective scaling](#fowler-2015-selective-scaling) cannot recall "a decent experience report" that selective scaling beats copying the whole application.
-- **Is microservices the default?** [Lewis and Fowler 2014, becoming the default](#lewis-and-fowler-2014-becoming-the-default) reports that for many of their colleagues it was "becoming the default style" in 2014; a year later [Fowler 2015, primary guideline](#fowler-2015-primary-guideline) holds that "The majority" of systems "should be built as a single monolithic application", and [Richardson 2026, monolith is not an anti-pattern](#richardson-2026-monolith-is-not-an-anti-pattern) calls the monolith "a good choice for small teams and small projects".
+- **Should a new system start as a monolith?** [Fowler 2015 Monolith First, monolith first](#fowler-2015-monolith-first-monolith-first) argues for building "a new application as a monolith initially", resting on [Fowler 2015 Monolith First, successful stories](#fowler-2015-monolith-first-successful-stories), [Fowler 2015 Monolith First, from scratch](#fowler-2015-monolith-first-from-scratch) and [Fowler 2015 Monolith First, stable boundaries](#fowler-2015-monolith-first-stable-boundaries), and [Fowler 2015 Premium, primary guideline](#fowler-2015-premium-primary-guideline) holds that most systems should stay monolithic; [Tilkov 2015, don't start with a monolith](#tilkov-2015-dont-start-with-a-monolith) holds that starting with one "is usually exactly the wrong thing to do", and [Tilkov 2015, carve up early](#tilkov-2015-carve-up-early) that the start is "exactly the time" to carve the system up. [Tilkov 2015, large enough](#tilkov-2015-large-enough) limits this to a system large enough, and [Tilkov 2015, second version](#tilkov-2015-second-version) names rebuilding an existing system as the ideal; [Fowler 2015 Monolith First, system replacements](#fowler-2015-monolith-first-system-replacements) reports that case as the counter argument, calling starting with services "especially viable for system replacements".
+- **Can a monolith be split into services later?** [Fowler 2015 Monolith First, peel off at the edges](#fowler-2015-monolith-first-peel-off-at-the-edges) and [Richardson 2026 Home, outgrow](#richardson-2026-home-outgrow) describe moving from a monolith to services step by step; [Tilkov 2015, hard to split](#tilkov-2015-hard-to-split) holds it is "extremely hard", and Fowler himself grants in [Fowler 2015 Monolith First, can't be broken apart](#fowler-2015-monolith-first-cant-be-broken-apart) that most systems "can't be sensibly broken apart", while [Lewis and Fowler 2014, in-process interface](#lewis-and-fowler-2014-in-process-interface) warns that a good in-process interface "is usually not a good service interface".
+- **Are microservices a form of SOA?** [Lewis and Fowler 2014, SOA means too many things](#lewis-and-fowler-2014-soa-means-too-many-things) holds that what is usually called SOA is "significantly different" from the style, and [Lewis and Fowler 2014, reject the SOA label](#lewis-and-fowler-2014-reject-the-soa-label) reports that some advocates reject the label; [Lewis and Fowler 2014, fine grained SOA](#lewis-and-fowler-2014-fine-grained-soa) records Netflix calling it "fine grained SOA", and [Richardson 2026 Microservice Architecture, service-oriented](#richardson-2026-microservice-architecture-service-oriented) lists Amazon's move to "a service-oriented architecture" as a known use of microservices.
+- **Is scaling parts apart a reason to choose microservices?** [Richardson 2026 Microservice Architecture, segregate by characteristics](#richardson-2026-microservice-architecture-segregate-by-characteristics) counts scalability among the forces for splitting, and [Lewis and Fowler 2014, scaling](#lewis-and-fowler-2014-scaling) names scaling the whole monolith as a frustration; [Fowler 2015 Trade-Offs, selective scaling](#fowler-2015-trade-offs-selective-scaling) cannot recall "a decent experience report" that selective scaling beats copying the whole application.
+- **Is microservices the default?** [Lewis and Fowler 2014, becoming the default](#lewis-and-fowler-2014-becoming-the-default) reports that for many of their colleagues it was "becoming the default style" in 2014; a year later [Fowler 2015 Premium, primary guideline](#fowler-2015-premium-primary-guideline) holds that "The majority" of systems "should be built as a single monolithic application", and [Richardson 2026 Home, monolith is not an anti-pattern](#richardson-2026-home-monolith-is-not-an-anti-pattern) calls the monolith "a good choice for small teams and small projects".

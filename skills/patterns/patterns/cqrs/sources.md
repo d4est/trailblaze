@@ -1,6 +1,6 @@
 # Sources: CQRS
 
-One entry per source, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Fowler 2011, specific portions` is `[Fowler 2011, specific portions](sources.md#fowler-2011-specific-portions)`. Two quotes from one source are two entries. Two of Young's texts share the name `Young 2010` (CQRS Documents and the post "CQRS, Task Based UIs, Event Sourcing agh!"), and Dahan's `2011` entries come from two pages (his replies in the comments of Clarified CQRS, and When to avoid CQRS), so check an entry's Title before citing it. Every page was read live on 2026-12-04.
+One entry per source, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Fowler 2011, specific portions` is `[Fowler 2011, specific portions](sources.md#fowler-2011-specific-portions)`. Two quotes from one source are two entries. Two of Young's 2010 texts and two of Dahan's 2011 pages each carry a few words of their title in the entry name: `Young 2010 Documents` and `Young 2010 Task Based UIs`, `Dahan 2011 Clarified` (his replies in the comments of Clarified CQRS) and `Dahan 2011 Avoid`. Every page was read live on 2026-12-04.
 
 Young, Fowler and Dahan rank as original authors: Young is the first person Fowler heard describe the pattern, and Young and Dahan publish on their own sites, Fowler on his bliki. Young's CQRS Documents is his own PDF, quoted with its printed page numbers, which match the PDF's. His 2010 post was on codebetter.com, which no longer serves it (HTTP 404), and the Wayback Machine refused automated reads (HTTP 429); its entries quote a copy in a GitHub gist by another person, made in 2019 from the codebetter URL, so they are `secondary`. Fowler links that post as the summary from Young he likes best. Dahan's entries dated 2010 and 2011 on the Clarified CQRS page are his own replies in its comments, each dated on the page. Meyer coined command query separation in a paywalled book; it is cited here through Fowler's Command Query Separation page only. Microsoft's Azure Architecture Center page and its patterns & practices CQRS Journey are vendor docs and rank below the original authors; the Azure page is dated 2025, and the Journey pages carry 2014, their last update.
 
@@ -215,7 +215,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "The fundamental idea is that we should divide an object's methods into two sharply separated categories" (before the list of the two categories)
 - **Status**: verified
 
-### Young 2010, origins in CQS
+### Young 2010 Documents, origins in CQS
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -224,7 +224,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Command and Query Responsibility Segregation (CQRS) originated with Bertrand Meyer’s Command and Query Separation Principle." (Command and Query Responsibility Segregation, Origins, p. 17)
 - **Status**: verified
 
-### Young 2010, return value
+### Young 2010 Documents, return value
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -233,7 +233,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Basically it boils down to. If you have a return value you cannot mutate state. If you mutate state your return type must be void." (Command and Query Responsibility Segregation, Origins, p. 17)
 - **Status**: verified
 
-### Young 2010, same definition
+### Young 2010 Documents, same definition
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -242,7 +242,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Command and Query Responsibility Segregation uses the same definition of Commands and Queries that Meyer used and maintains the viewpoint that they should be pure." (Command and Query Responsibility Segregation, Origins, p. 17)
 - **Status**: verified
 
-### Young 2010, CQS at a higher level
+### Young 2010 Documents, CQS at a higher level
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -251,7 +251,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Command and Query Responsibility Segregation was originally considered just to be an extension of this concept. For a long time it was discussed simply as CQS at a higher level. Eventually after much confusion between the two concepts it was correctly deemed to be a different pattern." (Command and Query Responsibility Segregation, Origins, p. 17)
 - **Status**: verified
 
-### Young 2010, split into two objects
+### Young 2010 Documents, split into two objects
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -260,7 +260,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "The fundamental difference is that in CQRS objects are split into two objects, one containing the Commands one containing the Queries." (Command and Query Responsibility Segregation, Origins, p. 17)
 - **Status**: verified
 
-### Young 2010, consistency
+### Young 2010 Documents, consistency
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -269,7 +269,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Command: It is far easier to process transactions with consistent data than to handle all of the edge cases that eventual consistency can bring into play. Query: Most systems can be eventually consistent on the Query side." (Command and Query Responsibility Segregation, Consistency, p. 19)
 - **Status**: verified
 
-### Young 2010, single model
+### Young 2010 Documents, single model
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -278,7 +278,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "It is not possible to create an optimal solution for searching, reporting, and processing transactions utilizing a single model." (Command and Query Responsibility Segregation, p. 20)
 - **Status**: verified
 
-### Young 2010, GetById
+### Young 2010 Documents, GetById
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -287,7 +287,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Domain objects suddenly no longer have a need to expose internal state, repositories have very few if any query methods aside from GetById, and a more behavioral focus can be had on Aggregate boundaries." (The Command Side, p. 23)
 - **Status**: verified
 
-### Young 2010, lower or no cost
+### Young 2010 Documents, lower or no cost
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -296,7 +296,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "This change has been done at a lower or no cost in comparison to the original architecture." (The Command Side, p. 23)
 - **Status**: verified
 
-### Young 2010, symbiotic
+### Young 2010 Documents, symbiotic
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -305,7 +305,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "CQRS and Event Sourcing have a symbiotic relationship. CQRS allows Event Sourcing to be used as the data storage mechanism for the domain." (CQRS and Event Sourcing, p. 50)
 - **Status**: verified
 
-### Young 2010, query an event store
+### Young 2010 Documents, query an event store
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -314,7 +314,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "One of the largest issues when using Event Sourcing is that you cannot ask the system a query such as “Give me all users whose first names are ‘Greg’”." (CQRS and Event Sourcing, p. 50)
 - **Status**: verified
 
-### Young 2010, less expensive
+### Young 2010 Documents, less expensive
 
 - **Author**: Greg Young
 - **Title**: CQRS Documents
@@ -323,7 +323,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "That said the CQRS and Event Sourcing model is actually less expensive in most cases!" (CQRS and Event Sourcing, Cost Analysis, p. 52)
 - **Status**: verified
 
-### Young 2010, not an architecture
+### Young 2010 Task Based UIs, not an architecture
 
 - **Author**: Greg Young
 - **Title**: CQRS, Task Based UIs, Event Sourcing agh!
@@ -332,7 +332,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Many people have been getting confused over what CQRS is. They look at CQRS as being an architecture; it is not. CQRS is a very simple pattern that enables many opportunities for architecture that may otherwise not exist." (opening paragraph)
 - **Status**: secondary
 
-### Young 2010, what CQRS is not
+### Young 2010 Task Based UIs, what CQRS is not
 
 - **Author**: Greg Young
 - **Title**: CQRS, Task Based UIs, Event Sourcing agh!
@@ -341,7 +341,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "CQRS is not eventual consistency, it is not eventing, it is not messaging, it is not having separated models for reading and writing, nor is it using event sourcing." (opening paragraph)
 - **Status**: secondary
 
-### Young 2010, two objects
+### Young 2010 Task Based UIs, two objects
 
 - **Author**: Greg Young
 - **Title**: CQRS, Task Based UIs, Event Sourcing agh!
@@ -350,7 +350,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Starting with CQRS, CQRS is simply the creation of two objects where there was previously only one." (CQRS Command and Query Responsibility Segregation)
 - **Status**: secondary
 
-### Young 2010, asymmetrical
+### Young 2010 Task Based UIs, asymmetrical
 
 - **Author**: Greg Young
 - **Title**: CQRS, Task Based UIs, Event Sourcing agh!
@@ -359,7 +359,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "it allows us to host the two services differently eg: we can host the read service on 25 servers and the write service on two. The processing of commands and queries is fundamentally asymmetrical" (CQRS Command and Query Responsibility Segregation)
 - **Status**: secondary
 
-### Young 2010, task based UI not required
+### Young 2010 Task Based UIs, task based UI not required
 
 - **Author**: Greg Young
 - **Title**: CQRS, Task Based UIs, Event Sourcing agh!
@@ -368,7 +368,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "I would like to state once and for all that CQRS does not require a task based UI." (Task Based UI)
 - **Status**: secondary
 
-### Young 2010, no need for messaging
+### Young 2010 Task Based UIs, no need for messaging
 
 - **Author**: Greg Young
 - **Title**: CQRS, Task Based UIs, Event Sourcing agh!
@@ -377,7 +377,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "There is no need to use messaging patterns with CQRS." (Messaging Patterns)
 - **Status**: secondary
 
-### Young 2010, eventual consistency
+### Young 2010 Task Based UIs, eventual consistency
 
 - **Author**: Greg Young
 - **Title**: CQRS, Task Based UIs, Event Sourcing agh!
@@ -467,7 +467,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "I’d say that if the data does not need to be operated on by multiple actors collaboratively, then you might not need this approach. Highly complex non-collaborative domains may need it as well." (Dahan's reply in the comments, September 21st, 2010)
 - **Status**: verified
 
-### Dahan 2011, primary property
+### Dahan 2011 Clarified, primary property
 
 - **Author**: Udi Dahan
 - **Title**: Clarified CQRS
@@ -476,7 +476,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "I wouldn’t say that performance/scalability are the deciding factors towards choosing CQRS – but they do contribute. The primary property of a system that would make it a good fit for CQRS is whether it is collaborative" (Dahan's reply in the comments, March 29th, 2011)
 - **Status**: verified
 
-### Dahan 2011, collaborative parts
+### Dahan 2011 Clarified, collaborative parts
 
 - **Author**: Udi Dahan
 - **Title**: Clarified CQRS
@@ -485,7 +485,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "It is likely that there are parts of a system that are collaborative, and parts that aren’t. As such, CQRS should only be used for the collaborative parts." (Dahan's reply in the comments, March 29th, 2011)
 - **Status**: verified
 
-### Dahan 2011, shouldn't have
+### Dahan 2011 Avoid, shouldn't have
 
 - **Author**: Udi Dahan
 - **Title**: When to avoid CQRS
@@ -494,7 +494,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Most people using CQRS (and Event Sourcing too) shouldn’t have done so." (opening)
 - **Status**: verified
 
-### Dahan 2011, shopping cart
+### Dahan 2011 Avoid, shopping cart
 
 - **Author**: Udi Dahan
 - **Title**: When to avoid CQRS
@@ -503,7 +503,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "There aren’t any use cases where users operate on each others’ carts – ergo, not collaborative, therefore not a good candidate for CQRS." (Should we really go back to N-Tier?)
 - **Status**: verified
 
-### Dahan 2011, first-one-wins
+### Dahan 2011 Avoid, first-one-wins
 
 - **Author**: Udi Dahan
 - **Title**: When to avoid CQRS
@@ -512,7 +512,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "If you’ve uncovered a scenario where you’re wondering “first-one-wins, or last-one-wins”, that’s often a good candidate for a place where CQRS could make sense." (Umm, so where should we use it)
 - **Status**: verified
 
-### Dahan 2011, top-level architectural pattern
+### Dahan 2011 Avoid, top-level architectural pattern
 
 - **Author**: Udi Dahan
 - **Title**: When to avoid CQRS
@@ -521,7 +521,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "Also, CQRS should not be your top-level architectural pattern – that would be SOA. CQRS, if used at all, would be used inside a service boundary only." (Umm, so where should we use it)
 - **Status**: verified
 
-### Dahan 2011, most of the time
+### Dahan 2011 Avoid, most of the time
 
 - **Author**: Udi Dahan
 - **Title**: When to avoid CQRS
@@ -530,7 +530,7 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 - **Quote**: "So, when should you avoid CQRS? The answer is most of the time." (In Summary)
 - **Status**: verified
 
-### Dahan 2011, technical elements
+### Dahan 2011 Avoid, technical elements
 
 - **Author**: Udi Dahan
 - **Title**: When to avoid CQRS
@@ -586,9 +586,9 @@ Rank: original author > edited book or paper > major vendor docs > blogs. Blogs 
 
 ## Disagreements
 
-- **Is CQRS separate models, or one object split in two?** [Fowler 2011, split the conceptual model](#fowler-2011-split-the-conceptual-model) describes splitting the conceptual model "into separate models for update and display", and [Fowler 2011, same objects](#fowler-2011-same-objects) grants that the same objects may only have different interfaces, though "usually" the models are "clearly separate"; [Young 2010, two objects](#young-2010-two-objects) calls CQRS "simply the creation of two objects where there was previously only one", and [Young 2010, what CQRS is not](#young-2010-what-cqrs-is-not) holds it "is not having separated models for reading and writing".
-- **Does CQRS add cost?** [Fowler 2011, risky complexity](#fowler-2011-risky-complexity) warns that "for most systems CQRS adds risky complexity", [Fowler 2011, majority not so good](#fowler-2011-majority-not-so-good) reports most cases he met went badly, and [Fowler 2011, difficult to use well](#fowler-2011-difficult-to-use-well) calls it "difficult to use well"; [Dahan 2011, shouldn't have](#dahan-2011-shouldnt-have) holds that most people using it "shouldn’t have done so"; [Young 2010, lower or no cost](#young-2010-lower-or-no-cost) holds that the split comes "at a lower or no cost", and [Young 2010, less expensive](#young-2010-less-expensive) that CQRS with event sourcing "is actually less expensive in most cases".
-- **Which force calls for CQRS?** [Dahan 2009, collaboration and staleness](#dahan-2009-collaboration-and-staleness) names collaboration and staleness as its "two main driving forces", [Dahan 2011, primary property](#dahan-2011-primary-property) holds that performance and scalability are not "the deciding factors", and [Dahan 2011, shopping cart](#dahan-2011-shopping-cart) rules out a domain that is not collaborative, though [Dahan 2010, might not need this approach](#dahan-2010-might-not-need-this-approach) grants that "Highly complex non-collaborative domains may need it as well"; [Fowler 2011, complicated domains](#fowler-2011-complicated-domains) and [Fowler 2011, high performance](#fowler-2011-high-performance) name complex domains and high performance, never collaboration, and [Young 2010, asymmetrical](#young-2010-asymmetrical) names reads and writes being "fundamentally asymmetrical".
-- **Is a task-based UI part of CQRS?** [Dahan 2009, capture intent](#dahan-2009-capture-intent) calls rethinking the user interface to capture intent "A core element of CQRS"; [Young 2010, task based UI not required](#young-2010-task-based-ui-not-required) holds that "CQRS does not require a task based UI", and [Fowler 2011, task-based UI](#fowler-2011-task-based-ui) presents it as a pattern CQRS fits with.
-- **Does CQRS go with event sourcing?** [Young 2010, symbiotic](#young-2010-symbiotic) calls the two "symbiotic", [Young 2010, query an event store](#young-2010-query-an-event-store) says event sourcing alone cannot answer queries, and [Fowler 2011, event-based](#fowler-2011-event-based) says CQRS "fits well" with event-based models; [Young 2010, what CQRS is not](#young-2010-what-cqrs-is-not) holds that CQRS is not "using event sourcing", [Dahan 2009, event sourcing an implementation](#dahan-2009-event-sourcing-an-implementation) makes it one implementation among several, and [Dahan 2011, shouldn't have](#dahan-2011-shouldnt-have) extends his warning to "Event Sourcing too".
-- **How small is the part of a system that uses CQRS?** [Fowler 2011, specific portions](#fowler-2011-specific-portions) puts it in "a BoundedContext", and [Dahan 2009, not top of the food chain](#dahan-2009-not-top-of-the-food-chain) in "a bounded context (DDD) or a business component (SOA)"; [Dahan 2012, within a business component](#dahan-2012-within-a-business-component) narrows it to "a Business Component", and [Dahan 2011, collaborative parts](#dahan-2011-collaborative-parts) to "the collaborative parts" of a system; [Dahan 2012, divided into business components](#dahan-2012-divided-into-business-components) holds that "A given Bounded Context should be divided into Business Components".
+- **Is CQRS separate models, or one object split in two?** [Fowler 2011, split the conceptual model](#fowler-2011-split-the-conceptual-model) describes splitting the conceptual model "into separate models for update and display", and [Fowler 2011, same objects](#fowler-2011-same-objects) grants that the same objects may only have different interfaces, though "usually" the models are "clearly separate"; [Young 2010 Task Based UIs, two objects](#young-2010-task-based-uis-two-objects) calls CQRS "simply the creation of two objects where there was previously only one", and [Young 2010 Task Based UIs, what CQRS is not](#young-2010-task-based-uis-what-cqrs-is-not) holds it "is not having separated models for reading and writing".
+- **Does CQRS add cost?** [Fowler 2011, risky complexity](#fowler-2011-risky-complexity) warns that "for most systems CQRS adds risky complexity", [Fowler 2011, majority not so good](#fowler-2011-majority-not-so-good) reports most cases he met went badly, and [Fowler 2011, difficult to use well](#fowler-2011-difficult-to-use-well) calls it "difficult to use well"; [Dahan 2011 Avoid, shouldn't have](#dahan-2011-avoid-shouldnt-have) holds that most people using it "shouldn’t have done so"; [Young 2010 Documents, lower or no cost](#young-2010-documents-lower-or-no-cost) holds that the split comes "at a lower or no cost", and [Young 2010 Documents, less expensive](#young-2010-documents-less-expensive) that CQRS with event sourcing "is actually less expensive in most cases".
+- **Which force calls for CQRS?** [Dahan 2009, collaboration and staleness](#dahan-2009-collaboration-and-staleness) names collaboration and staleness as its "two main driving forces", [Dahan 2011 Clarified, primary property](#dahan-2011-clarified-primary-property) holds that performance and scalability are not "the deciding factors", and [Dahan 2011 Avoid, shopping cart](#dahan-2011-avoid-shopping-cart) rules out a domain that is not collaborative, though [Dahan 2010, might not need this approach](#dahan-2010-might-not-need-this-approach) grants that "Highly complex non-collaborative domains may need it as well"; [Fowler 2011, complicated domains](#fowler-2011-complicated-domains) and [Fowler 2011, high performance](#fowler-2011-high-performance) name complex domains and high performance, never collaboration, and [Young 2010 Task Based UIs, asymmetrical](#young-2010-task-based-uis-asymmetrical) names reads and writes being "fundamentally asymmetrical".
+- **Is a task-based UI part of CQRS?** [Dahan 2009, capture intent](#dahan-2009-capture-intent) calls rethinking the user interface to capture intent "A core element of CQRS"; [Young 2010 Task Based UIs, task based UI not required](#young-2010-task-based-uis-task-based-ui-not-required) holds that "CQRS does not require a task based UI", and [Fowler 2011, task-based UI](#fowler-2011-task-based-ui) presents it as a pattern CQRS fits with.
+- **Does CQRS go with event sourcing?** [Young 2010 Documents, symbiotic](#young-2010-documents-symbiotic) calls the two "symbiotic", [Young 2010 Documents, query an event store](#young-2010-documents-query-an-event-store) says event sourcing alone cannot answer queries, and [Fowler 2011, event-based](#fowler-2011-event-based) says CQRS "fits well" with event-based models; [Young 2010 Task Based UIs, what CQRS is not](#young-2010-task-based-uis-what-cqrs-is-not) holds that CQRS is not "using event sourcing", [Dahan 2009, event sourcing an implementation](#dahan-2009-event-sourcing-an-implementation) makes it one implementation among several, and [Dahan 2011 Avoid, shouldn't have](#dahan-2011-avoid-shouldnt-have) extends his warning to "Event Sourcing too".
+- **How small is the part of a system that uses CQRS?** [Fowler 2011, specific portions](#fowler-2011-specific-portions) puts it in "a BoundedContext", and [Dahan 2009, not top of the food chain](#dahan-2009-not-top-of-the-food-chain) in "a bounded context (DDD) or a business component (SOA)"; [Dahan 2012, within a business component](#dahan-2012-within-a-business-component) narrows it to "a Business Component", and [Dahan 2011 Clarified, collaborative parts](#dahan-2011-clarified-collaborative-parts) to "the collaborative parts" of a system; [Dahan 2012, divided into business components](#dahan-2012-divided-into-business-components) holds that "A given Bounded Context should be divided into Business Components".

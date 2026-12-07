@@ -292,6 +292,51 @@ test("a link to another pattern's entry of the same name does not cite this patt
   assert.equal(result.exitCode, 1);
 });
 
+test("two works of one author and year under one name before the first comma fail at the later entry", () => {
+  const premium = sourceEntry("Fowler 2015", { Title: "Microservice Premium" });
+  const firstFollower = sourceEntry("Fowler 2015, monolith, first", { Title: "Monolith First" });
+  const sameWork = sourceEntry("Fowler 2015, fulcrum", { Title: "Microservice Premium" });
+  const skillFolder = writeSkillFolder(hexagonalClaiming("Text.", {}, { [SOURCES]: sourcesFile([premium, firstFollower, sameWork]) }));
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(
+    result.stdout,
+    `${SOURCES}:14: entry "Fowler 2015, monolith, first" quotes "Monolith First", but "Fowler 2015" with the same name before the first comma quotes "Microservice Premium"; give each work its own name, with a word of its title after the year, such as "Fowler 2015 First"\n`,
+  );
+  assert.equal(result.exitCode, 1);
+});
+
+test("the title word a colliding name suggests drops the punctuation of the title's last word", () => {
+  const agh = sourceEntry("Young 2010", { Title: "CQRS, Task Based UIs, Event Sourcing agh!" });
+  const documents = sourceEntry("Young 2010, documents", { Title: "CQRS Documents" });
+  const skillFolder = writeSkillFolder(hexagonalClaiming("Text.", {}, { [SOURCES]: sourcesFile([documents, agh]) }));
+
+  const result = runCheck(skillFolder);
+
+  assert.match(result.stdout, /such as "Young 2010 agh"\n$/);
+});
+
+test("works of one author and year named apart by a title word pass, and an entry without a title reports only its missing Title", () => {
+  const entries = [
+    sourceEntry("Fowler 2015 Premium, fulcrum", { Title: "Microservice Premium" }),
+    sourceEntry("Fowler 2015 First, monolith", { Title: "Monolith First" }),
+  ];
+  const named = writeSkillFolder(hexagonalClaiming("Text.", {}, { [SOURCES]: sourcesFile(entries) }));
+  const untitled = writeSkillFolder(
+    hexagonalClaiming("Text.", {}, {
+      [SOURCES]: sourcesFile([sourceEntry("Fowler 2015, fulcrum", { Title: "Microservice Premium" }), sourceEntry("Fowler 2015, first", { Title: undefined })]),
+    }),
+  );
+
+  const namedResult = runCheck(named);
+  const untitledResult = runCheck(untitled);
+
+  assert.equal(namedResult.stdout, "");
+  assert.equal(namedResult.exitCode, 0);
+  assert.equal(untitledResult.stdout, `${SOURCES}:14: entry "Fowler 2015, first": field "Title" is missing\n`);
+});
+
 test("a sources.md without an Entries section, or a pattern without sources.md, fails", () => {
   const noEntries = writeSkillFolder(hexagonalClaiming("Text.", {}, { [SOURCES]: "# Sources\n\n### Smith 2001\n" }));
   const { [SOURCES]: _, ...withoutSources } = hexagonalClaiming("Text.");

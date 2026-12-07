@@ -81,6 +81,7 @@ interface SourceField {
  * Reads the entries of a `sources.md`, a pattern's or the skill folder's: each level-3 heading
  * under its "Entries" section, followed by a list of `**Field**: value` items. It checks each
  * entry's fields and collects the anchors within this file that its Disagreements section links to.
+ * It also fails two entries with the same name before the first comma that quote different titles.
  *
  * @param sources - The `sources.md` to read.
  */
@@ -121,6 +122,7 @@ export function parseSources(sources: SkillFile): SourcesFile {
 
   const entryByAnchor = new Map<string, SourceEntry>();
   const names = new Set<string>();
+  const firstEntryByWorkName = new Map<string, { name: string; title: string }>();
   const problems: Problem[] = [];
   section.forEach((node, index) => {
     if (!isHeading(node, 3)) return;
@@ -136,9 +138,23 @@ export function parseSources(sources: SkillFile): SourcesFile {
       return;
     }
     names.add(name);
-    const { problems: fieldProblems, ...entry } = checkEntryFields(path, name, line, fields);
+    const { problems: fieldProblems, title, ...entry } = checkEntryFields(path, name, line, fields);
     entryByAnchor.set(anchorOf(node), { name, line, ...entry });
     problems.push(...fieldProblems);
+
+    // The footnote shows only the heading, so the part a reader sees before the comma names one work.
+    if (title === undefined) return;
+    const workName = name.split(",")[0]!;
+    const first = firstEntryByWorkName.get(workName);
+    if (first === undefined) firstEntryByWorkName.set(workName, { name, title });
+    else if (first.title !== title) {
+      const titleWord = title.split(/\s+/).at(-1)!.replace(/[^\p{L}\p{N}-]/gu, "");
+      problems.push({
+        file: path,
+        line,
+        message: `entry "${name}" quotes "${title}", but "${first.name}" with the same name before the first comma quotes "${first.title}"; give each work its own name, with a word of its title after the year, such as "${workName} ${titleWord}"`,
+      });
+    }
   });
   const disagreementLinks = (sectionOf(DISAGREEMENTS_SECTION) ?? []).flatMap((node) => findNodes(node, "link"));
   const disagreementAnchors = new Set(disagreementLinks.flatMap(({ url }) => resolveAnchorIn(path, url ?? "", path) ?? []));
@@ -150,7 +166,7 @@ function checkEntryFields(
   name: string,
   headingLine: number,
   items: readonly MarkdownNode[],
-): Omit<SourceEntry, "name" | "line"> & { problems: Problem[] } {
+): Omit<SourceEntry, "name" | "line"> & { title: string | undefined; problems: Problem[] } {
   const problems: Problem[] = [];
   const fields: SourceField[] = [];
   for (const item of items) {
@@ -178,7 +194,8 @@ function checkEntryFields(
     message: `entry "${name}": field "${field}": ${message}`,
   }));
   problems.push(...pointerProblems);
-  return { status, link, pointer, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) };
+  const title = valueByName["Title"] || undefined;
+  return { status, link, pointer, title, problems: problems.sort((a, b) => (a.line ?? 0) - (b.line ?? 0)) };
 }
 
 /**

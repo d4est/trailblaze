@@ -66,7 +66,7 @@ Ports keep the core free of adapters.[^1]
 
 A claim says no more than its quotes. Narrow the claim to what the quote says, or cite a second entry for the rest; a sentence no quote backs is either plain rule text, such as "pick one", or cut.
 
-Each entry is a level-3 heading under `## Entries` with six fields: **Author**, **Title**, **Year** (four digits), **Link** (http or https), **Quote** and **Status**. The quote is verbatim, in double quotes, followed by its location in parentheses, such as `"…" (chapter 2, p. 14)`. Two quotes from one source are two entries. Keep only the entries something cites, a footnote or a link under `## Disagreements`: `npm run check` fails on an entry nothing cites. The template's `sources.md` shows the format.
+Each entry is a level-3 heading under `## Entries` with six fields: **Author**, **Title**, **Year** (four digits), **Link** (http or https), **Quote** and **Status**. The quote is verbatim, in double quotes, followed by its location in parentheses, such as `"…" (chapter 2, p. 14)`. Two quotes from one source are two entries. Two works of one author and one year each put a few words of their title after the year, such as `Fowler 2015 Premium` and `Fowler 2015 Monolith First`; `npm run check` fails on two works with the same name before the first comma. Keep only the entries something cites, a footnote or a link under `## Disagreements`: `npm run check` fails on an entry nothing cites. The template's `sources.md` shows the format.
 
 A `verified` entry's Link points at its quote, so a reader who opens it lands on the quote:
 
@@ -111,6 +111,7 @@ It runs every content check on `skills/patterns/` and on the eval file, and prin
 - the committed map equals a fresh `npm run build:map`;
 - README sections are present and in order, and the FAQ list matches the `faq.md` headings;
 - every footnote of a pattern or of `combine.md` resolves to an entry of the `sources.md` beside it, every entry has its six fields, every `verified` entry points at its quote or says why not, each text fragment is in its entry's Quote, a `reviewed` pattern cites no `from-memory` entry, and every entry is cited by a footnote or a link under *Disagreements*;
+- two entries with the same name before the first comma quote the same title;
 - every relative link in the skill folder points to a file that exists, and its `#` part to a heading there;
 - the eval file matches its format.
 
