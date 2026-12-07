@@ -1,8 +1,12 @@
 # Sources: Hexagonal
 
-One entry per source, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Cockburn 2005, ports` is `[Cockburn 2005, ports](sources.md#cockburn-2005-ports)`. Two quotes from one source are two entries. The 2005 article is quoted from its live copy on Cockburn's site, which carries the 2005 report header (HaT Technical Report 2005.02, v 0.9); the wiki pages are Cockburn's own entries on Ward Cunningham's wiki; the 2020 interview holds his account of the history, with his 2005 RSS items quoted in it. The interview is hosted on Garrido de Paz's site, but its answers are Cockburn's own words, so it ranks as the original author.
+One entry per quote, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Cockburn 2005, ports` is `[Cockburn 2005, ports](sources.md#cockburn-2005-ports)`. Two quotes from one source are two entries.
 
 Rank: original author > edited book or paper > major vendor docs > blogs. Blogs illustrate only and never ground *Enters when / Avoid when*.
+
+## Notes
+
+The 2005 article is quoted from its live copy on Cockburn's site, which carries the 2005 report header (HaT Technical Report 2005.02, v 0.9); the wiki pages are Cockburn's own entries on Ward Cunningham's wiki; the 2020 interview holds his account of the history, with his 2005 RSS items quoted in it. The interview is hosted on Garrido de Paz's site, but its answers are Cockburn's own words, so it ranks as the original author.
 
 ## Entries
 

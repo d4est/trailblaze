@@ -25,7 +25,7 @@ A set of patterns, at most one per question, that together describe one place: o
 _Avoid_: Combo, blend, hybrid architecture
 
 **Force**:
-A concrete fact of the project that admits a pattern (e.g. a second adapter, two teams deploying independently). A pattern with no force is answered "none".
+A concrete fact of the project that admits a pattern or rules it out (e.g. a second adapter, two teams deploying independently; a script that runs once). A question no force admits a pattern for is answered "none".
 _Avoid_: Reason, need, requirement
 
 **Decision table**:

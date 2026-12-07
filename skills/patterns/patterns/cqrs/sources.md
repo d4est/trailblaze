@@ -1,10 +1,14 @@
 # Sources: CQRS
 
-One entry per source, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Fowler 2011, specific portions` is `[Fowler 2011, specific portions](sources.md#fowler-2011-specific-portions)`. Two quotes from one source are two entries. Two of Young's 2010 texts and two of Dahan's 2011 pages each carry a few words of their title in the entry name: `Young 2010 Documents` and `Young 2010 Task Based UIs`, `Dahan 2011 Clarified` (his replies in the comments of Clarified CQRS) and `Dahan 2011 Avoid`. Every page was read live on 2026-12-04.
-
-Young, Fowler and Dahan rank as original authors: Young is the first person Fowler heard describe the pattern, and Young and Dahan publish on their own sites, Fowler on his bliki. Young's CQRS Documents is his own PDF, quoted with its printed page numbers, which match the PDF's. His 2010 post was on codebetter.com, which no longer serves it (HTTP 404), and the Wayback Machine refused automated reads (HTTP 429); its entries quote a copy in a GitHub gist by another person, made in 2019 from the codebetter URL, so they are `secondary`. Fowler links that post as the summary from Young he likes best. Dahan's entries dated 2010 and 2011 on the Clarified CQRS page are his own replies in its comments, each dated on the page. Meyer coined command query separation in a paywalled book; it is cited here through Fowler's Command Query Separation page only. Microsoft's Azure Architecture Center page and its patterns & practices CQRS Journey are vendor docs and rank below the original authors; the Azure page is dated 2025, and the Journey pages carry 2014, their last update.
+One entry per quote, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Fowler 2011, specific portions` is `[Fowler 2011, specific portions](sources.md#fowler-2011-specific-portions)`. Two quotes from one source are two entries.
 
 Rank: original author > edited book or paper > major vendor docs > blogs. Blogs illustrate only and never ground *Enters when / Avoid when*.
+
+## Notes
+
+Two of Young's 2010 texts and two of Dahan's 2011 pages each carry a few words of their title in the entry name: `Young 2010 Documents` and `Young 2010 Task Based UIs`, `Dahan 2011 Clarified` (his replies in the comments of Clarified CQRS) and `Dahan 2011 Avoid`. Every page was read live on 2026-12-04.
+
+Young, Fowler and Dahan rank as original authors: Young is the first person Fowler heard describe the pattern, and Young and Dahan publish on their own sites, Fowler on his bliki. Young's CQRS Documents is his own PDF, quoted with its printed page numbers, which match the PDF's. His 2010 post was on codebetter.com, which no longer serves it (HTTP 404), and the Wayback Machine refused automated reads (HTTP 429); its entries quote a copy in a GitHub gist by another person, made in 2019 from the codebetter URL, so they are `secondary`. Fowler links that post as the summary from Young he likes best. Dahan's entries dated 2010 and 2011 on the Clarified CQRS page are his own replies in its comments, each dated on the page. Meyer coined command query separation in a paywalled book; it is cited here through Fowler's Command Query Separation page only. Microsoft's Azure Architecture Center page and its patterns & practices CQRS Journey are vendor docs and rank below the original authors; the Azure page is dated 2025, and the Journey pages carry 2014, their last update.
 
 ## Entries
 

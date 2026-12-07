@@ -2,6 +2,10 @@
 
 The sources of the claims in [combine.md](combine.md), in the shape every pattern's `sources.md` uses: one entry per quote, each a level-3 heading under *Entries* with the same fields. A claim's footnote links to its entry by the heading's anchor. A `from-memory` entry was not read from the primary text: check it before quoting it.
 
+## Notes
+
+None.
+
 ## Entries
 
 ### Cockburn 2005, ports

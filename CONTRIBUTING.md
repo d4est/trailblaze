@@ -33,7 +33,7 @@ Everything the skill reads lives in [`skills/patterns/`](skills/patterns/):
 
 Name a section of another file as a link to its heading's anchor, such as `[Composing a stack](combine.md#composing-a-stack)`, so `npm run check` fails when the heading is renamed or removed.
 
-The README sections are fixed, in this order: TL;DR, Definition and core rule, Problem and forces, Enters when / Avoid when, Trade-offs, Combines with, Example, Enforcement, Common misreadings, Adopt / exit, FAQ. The FAQ section lists the `faq.md` headings, in the same order. An answer that would change the choice goes in *Enters when / Avoid when*, *Trade-offs* or *Common misreadings*, never in the FAQ, where an agent may not read it.
+The README sections are fixed, in this order: TL;DR, Definition and core rule, Problem and forces, Enters when / Avoid when, Trade-offs, Combines with, Example, Enforcement, Common misreadings, Adopt / exit, FAQ. The FAQ section lists the `faq.md` headings, in the same order. An answer that would change the choice goes in *Enters when / Avoid when*, *Trade-offs* or *Common misreadings*, never in the FAQ, where an agent may not read it. Where sources disagree, the README states its pick in the section where the disagreement changes the choice. A pattern with no folder yet is named in plain text and left out of the frontmatter until its folder arrives.
 
 After changing frontmatter or a stack, rebuild the map and commit the result:
 
@@ -54,6 +54,8 @@ When sources disagree, the higher rank wins:
 
 Blogs illustrate only. They never ground *Enters when / Avoid when*, the part that decides whether a pattern is chosen.
 
+An author's own words rank as the original author wherever they are hosted, such as an interview on another person's site or the author's reply in the comments of their own page. A text its author's site no longer serves is read from a copy, and its entries link to the copy and are `secondary`.
+
 ### The footnote rule
 
 Every non-obvious claim in a README, `history.md` or `faq.md` is a footnote that links to its entry in the same pattern's `sources.md`, by the entry heading's anchor; a claim in `combine.md` links the same way to `skills/patterns/sources.md`:
@@ -66,7 +68,7 @@ Ports keep the core free of adapters.[^1]
 
 A claim says no more than its quotes. Narrow the claim to what the quote says, or cite a second entry for the rest; a sentence no quote backs is either plain rule text, such as "pick one", or cut.
 
-Each entry is a level-3 heading under `## Entries` with six fields: **Author**, **Title**, **Year** (four digits), **Link** (http or https), **Quote** and **Status**. The quote is verbatim, in double quotes, followed by its location in parentheses, such as `"…" (chapter 2, p. 14)`. Two quotes from one source are two entries. Two works of one author and one year each put a few words of their title after the year, such as `Fowler 2015 Premium` and `Fowler 2015 Monolith First`; `npm run check` fails on two works with the same name before the first comma. Keep only the entries something cites, a footnote or a link under `## Disagreements`: `npm run check` fails on an entry nothing cites. The template's `sources.md` shows the format.
+Each entry is a level-3 heading under `## Entries` with six fields: **Author**, **Title**, **Year** (four digits), **Link** (http or https), **Quote** and **Status**. The quote is verbatim, in double quotes, followed by its location in parentheses, such as `"…" (chapter 2, p. 14)`. Two quotes from one source are two entries. Two works of one author and one year each put a few words of their title after the year, such as `Fowler 2015 Premium` and `Fowler 2015 Monolith First`; `npm run check` fails on two works with the same name before the first comma. Keep only the entries something cites, a footnote or a link under `## Disagreements`: `npm run check` fails on an entry nothing cites. What the entries rest on, such as the copy read or the rank given to a source and why, goes under `## Notes`, before `## Entries`. The template's `sources.md` shows the format and the rules for each field.
 
 A `verified` entry's Link points at its quote, so a reader who opens it lands on the quote:
 
