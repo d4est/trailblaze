@@ -13,6 +13,8 @@ export interface MarkdownNode {
   depth?: number;
   /** Label of `footnoteReference` and `footnoteDefinition` nodes, as written between `[^` and `]`. */
   label?: string;
+  /** Label of `footnoteReference` and `footnoteDefinition` nodes in lower case, the same for a mark and the definition GitHub pairs it with, such as `core` for `[^Core]`. */
+  identifier?: string;
   position?: { start: { line: number; offset?: number }; end: { line: number; offset?: number } };
 }
 

@@ -66,6 +66,25 @@ test("a footnote that does not link to sources.md fails", () => {
   assert.equal(result.exitCode, 1);
 });
 
+test("a footnote linking to another pattern's entry of the same name, or to sources.md without an anchor, fails", () => {
+  const skillFolder = writeSkillFolder({
+    ...validPattern("cqrs"),
+    ...hexagonalClaiming("A claim.[^core] Another.[^1]\n\n[^core]: [Smith 2001](../cqrs/sources.md#smith-2001)\n\n[^1]: [Smith 2001](sources.md)"),
+  });
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(
+    result.stdout,
+    [
+      `${README}:26: footnote [^core] must link to its entry in sources.md, such as [Smith 2001](sources.md#smith-2001)`,
+      `${README}:28: footnote [^1] must link to its entry in sources.md, such as [Smith 2001](sources.md#smith-2001)`,
+      "",
+    ].join("\n"),
+  );
+  assert.equal(result.exitCode, 1);
+});
+
 test("a footnote linking to a heading of sources.md that is no entry fails, and so does one to no heading", () => {
   const skillFolder = writeSkillFolder(
     hexagonalClaiming("A claim.[^1] Another.[^2]\n\n[^1]: [Disagreements](sources.md#disagreements)\n\n[^2]: [Smyth 2001](sources.md#smyth-2001)"),
@@ -176,6 +195,100 @@ test("two entries with one heading fail, since a footnote could not tell them ap
   const result = runCheck(skillFolder);
 
   assert.equal(result.stdout, `${SOURCES}:14: entry "Smith 2001" appears twice; give each entry its own heading\n`);
+  assert.equal(result.exitCode, 1);
+});
+
+test("an entry cited by no footnote and no link under Disagreements fails at its heading", () => {
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming(CITED_CLAIM, {}, {
+      [SOURCES]: sourcesFile([sourceEntry("Smith 2001"), sourceEntry("Jones 2010")], "None yet."),
+    }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, `${SOURCES}:14: entry "Jones 2010" is cited by no footnote and no link under Disagreements; drop it\n`);
+  assert.equal(result.exitCode, 1);
+});
+
+test("an entry cited only from history.md, faq.md or a link under Disagreements passes", () => {
+  const entries = [sourceEntry("Smith 2001"), sourceEntry("Cockburn 2005"), sourceEntry("Palermo 2008"), sourceEntry("Jones 2010")];
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming(CITED_CLAIM, {}, {
+      "patterns/hexagonal/history.md": "# History\n\nNamed in 2005.[^1]\n\n[^1]: [Cockburn 2005](sources.md#cockburn-2005)\n",
+      "patterns/hexagonal/faq.md": faqFile().replace("Answer.", "Yes.[^a]\n\n[^a]: [Palermo 2008](sources.md#palermo-2008)"),
+      [SOURCES]: sourcesFile(entries, "- **One layer or two?** [Jones 2010](#jones-2010) splits it in two."),
+    }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, "");
+  assert.equal(result.exitCode, 0);
+});
+
+test("a plain link to an entry, outside any footnote, does not cite it", () => {
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming(`${CITED_CLAIM}\n\nSee [Jones 2010](sources.md#jones-2010).`, {}, {
+      [SOURCES]: sourcesFile([sourceEntry("Smith 2001"), sourceEntry("Jones 2010")], "None yet."),
+    }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, `${SOURCES}:14: entry "Jones 2010" is cited by no footnote and no link under Disagreements; drop it\n`);
+  assert.equal(result.exitCode, 1);
+});
+
+test("a footnote definition that no mark of its file uses does not cite its entry, and a mark uses a definition whatever its case", () => {
+  const claims = "The core imports no adapter.[^Core]\n\n[^core]: [Smith 2001](sources.md#smith-2001)\n\n[^unused]: [Jones 2010](sources.md#jones-2010)";
+  const skillFolder = writeSkillFolder(
+    hexagonalClaiming(claims, {}, {
+      [SOURCES]: sourcesFile([sourceEntry("Smith 2001"), sourceEntry("Jones 2010")], "None yet."),
+    }),
+  );
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, `${SOURCES}:14: entry "Jones 2010" is cited by no footnote and no link under Disagreements; drop it\n`);
+  assert.equal(result.exitCode, 1);
+});
+
+test("a link to an entry from Notes or from a section after Disagreements does not cite it", () => {
+  const sources = sourcesFile([sourceEntry("Smith 2001"), sourceEntry("Jones 2010"), sourceEntry("Palermo 2008")], "None yet.")
+    .replace("## Entries", "## Notes\n\n[Jones 2010](#jones-2010) was read from a copy.\n\n## Entries")
+    .concat("\n## Further reading\n\n[Palermo 2008](#palermo-2008) has a second part.\n");
+  const skillFolder = writeSkillFolder(hexagonalClaiming(CITED_CLAIM, {}, { [SOURCES]: sources }));
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(
+    result.stdout,
+    [
+      `${SOURCES}:18: entry "Jones 2010" is cited by no footnote and no link under Disagreements; drop it`,
+      `${SOURCES}:27: entry "Palermo 2008" is cited by no footnote and no link under Disagreements; drop it`,
+      "",
+    ].join("\n"),
+  );
+  assert.equal(result.exitCode, 1);
+});
+
+test("a link to another pattern's entry of the same name does not cite this pattern's entry", () => {
+  const cqrs = validPattern("cqrs");
+  const skillFolder = writeSkillFolder({
+    ...cqrs,
+    "patterns/cqrs/sources.md": sourcesFile([sourceEntry("Jones 2010")]),
+    ...hexagonalClaiming("The core imports no adapter.[^core]\n\n[^core]: [Smith 2001](sources.md#smith-2001); compare [Jones 2010](../cqrs/sources.md#jones-2010).", {}, {
+      [SOURCES]: sourcesFile(
+        [sourceEntry("Smith 2001"), sourceEntry("Jones 2010")],
+        "- **One layer or two?** See [Jones 2010](../cqrs/sources.md#jones-2010).",
+      ),
+    }),
+  });
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, `${SOURCES}:14: entry "Jones 2010" is cited by no footnote and no link under Disagreements; drop it\n`);
   assert.equal(result.exitCode, 1);
 });
 

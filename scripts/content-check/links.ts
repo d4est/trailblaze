@@ -50,11 +50,24 @@ export function checkRelativeLinks(skillFolder: string, files: readonly Markdown
  * @param fromFile - Path of the file holding the link, relative to the skill folder.
  * @param url - The link's target as written.
  */
-export function resolveLink(fromFile: string, url: string): LinkTarget | undefined {
+function resolveLink(fromFile: string, url: string): LinkTarget | undefined {
   if (url === "" || NOT_A_FILE.test(url) || url.startsWith("/")) return undefined;
   const [pathAndQuery = "", anchor] = url.split("#", 2);
   const path = safeDecode(pathAndQuery.replace(/\?.*$/, ""));
   return { path: path === "" ? fromFile : posix.normalize(posix.join(posix.dirname(fromFile), path)), anchor };
+}
+
+/**
+ * Resolves the heading anchor a link names in one given file of the skill folder, such as `smith-2001`
+ * for `sources.md#smith-2001`; `undefined` when the link points elsewhere or names no anchor.
+ *
+ * @param fromFile - Path of the file holding the link, relative to the skill folder.
+ * @param url - The link's target as written.
+ * @param targetFile - Path of the file whose anchor is wanted, relative to the skill folder.
+ */
+export function resolveAnchorIn(fromFile: string, url: string, targetFile: string): string | undefined {
+  const target = resolveLink(fromFile, url);
+  return target?.path === targetFile ? target.anchor : undefined;
 }
 
 function describeBrokenLink(

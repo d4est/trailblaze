@@ -1,4 +1,4 @@
-import { resolveLink } from "./links.ts";
+import { resolveAnchorIn } from "./links.ts";
 import { findNodes, parseMarkdown, startLine, type MarkdownBody } from "./markdown.ts";
 import type { Problem } from "./problem.ts";
 import type { SkillFile } from "./skill-folder.ts";
@@ -19,7 +19,8 @@ interface Citations {
 /**
  * Checks that every claim traces to its sources (ADR-0002): each footnote in the given files has a
  * definition linking to an entry of the `sources.md` beside them, and each entry holds the fields a
- * reader needs to check the claim. Footnote marks inside code are not footnotes.
+ * reader needs to check the claim. Each entry is cited, by a footnote or by a link under the
+ * Disagreements section of its `sources.md`. Footnote marks inside code are not footnotes.
  *
  * @param citations - A pattern's README body, `history.md` and `faq.md` with its `sources.md`, or
  * `combine.md` with the skill folder's `sources.md`.
@@ -27,7 +28,26 @@ interface Citations {
 export function checkCitations({ claimFiles, sources: sourcesFile, isReviewed }: Citations): Problem[] {
   const sources = parseSources(sourcesFile);
   const bodies = claimFiles.flatMap(bodiesOf);
-  return [...sources.problems, ...bodies.flatMap((body) => checkFootnotes(body, sources, isReviewed))];
+  return [...sources.problems, ...checkEveryEntryCited(bodies, sources), ...bodies.flatMap((body) => checkFootnotes(body, sources, isReviewed))];
+}
+
+function checkEveryEntryCited(bodies: readonly MarkdownBody[], sources: SourcesFile): Problem[] {
+  const footnoteAnchors = bodies.flatMap((markdown) => {
+    const tree = parseMarkdown(markdown.body);
+    const markedIdentifiers = new Set(findNodes(tree, "footnoteReference").map(({ identifier }) => identifier));
+    return findNodes(tree, "footnoteDefinition")
+      .filter(({ identifier }) => markedIdentifiers.has(identifier))
+      .flatMap((definition) => findNodes(definition, "link"))
+      .flatMap((link) => resolveAnchorIn(markdown.file, link.url ?? "", sources.path) ?? []);
+  });
+  const citedAnchors = new Set([...footnoteAnchors, ...sources.disagreementAnchors]);
+  return [...sources.entryByAnchor]
+    .filter(([anchor]) => !citedAnchors.has(anchor))
+    .map(([, { name, line }]) => ({
+      file: sources.path,
+      line,
+      message: `entry "${name}" is cited by no footnote and no link under Disagreements; drop it`,
+    }));
 }
 
 function bodiesOf(file: MarkdownBody | SkillFile): MarkdownBody[] {
@@ -50,8 +70,8 @@ function checkFootnotes(markdown: MarkdownBody, sources: SourcesFile, isReviewed
   const definitionProblems = findNodes(tree, "footnoteDefinition").flatMap((definition) => {
     const label = `[^${definition.label}]`;
     const citations = findNodes(definition, "link").flatMap((link) => {
-      const target = resolveLink(markdown.file, link.url ?? "");
-      return target?.path === sources.path && target.anchor !== undefined ? [{ link, anchor: target.anchor }] : [];
+      const anchor = resolveAnchorIn(markdown.file, link.url ?? "", sources.path);
+      return anchor === undefined ? [] : [{ link, anchor }];
     });
     if (citations.length === 0) {
       return [{ ...at(startLine(definition)), message: `footnote ${label} must link to its entry in sources.md, such as [Smith 2001](sources.md#smith-2001)` }];

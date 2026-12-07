@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { stringify } from "yaml";
+import { findHeadingAnchors, parseMarkdown } from "../../scripts/content-check/markdown.ts";
 
 const REPO_ROOT = resolve(import.meta.dirname, "../..");
 
@@ -139,9 +140,15 @@ export function sourceEntry(name: string, changes: Record<string, string | undef
  * Writes a `sources.md`.
  *
  * @param entries - Its entries, each written by the source entry helper; by default one valid entry, "Smith 2001".
+ * @param disagreements - The text of its Disagreements section; by default one line linking every entry, so
+ * that each entry is cited whatever the claim files cite.
  */
-export function sourcesFile(entries: readonly string[] = [sourceEntry("Smith 2001")]): string {
-  return `# Sources\n\n## Entries\n\n${entries.join("\n")}\n## Disagreements\n\nNone yet.\n`;
+export function sourcesFile(entries: readonly string[] = [sourceEntry("Smith 2001")], disagreements?: string): string {
+  const entriesText = entries.join("\n");
+  const names = [...entriesText.matchAll(/^### (.+)$/gm)].map((match) => match[1]!);
+  const anchors = findHeadingAnchors(parseMarkdown(names.map((name) => `### ${name}`).join("\n\n")));
+  const citingLine = `- **Which reading holds?** ${names.map((name, index) => `[${name}](#${anchors[index]})`).join(", ")}.`;
+  return `# Sources\n\n## Entries\n\n${entriesText}\n## Disagreements\n\n${disagreements ?? citingLine}\n`;
 }
 
 /**

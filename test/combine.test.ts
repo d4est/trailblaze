@@ -23,6 +23,18 @@ test("claims in combine.md footnoted to entries of the skill folder's sources.md
   assert.equal(result.exitCode, 0);
 });
 
+test("an entry of the skill folder's sources.md that combine.md never cites fails", () => {
+  const skillFolder = writeSkillFolder({
+    "combine.md": "# Combine\n\nOne pattern per question per place.[^r2]\n\n[^r2]: [Smith 2001](sources.md#smith-2001)\n",
+    "sources.md": sourcesFile([sourceEntry("Smith 2001"), sourceEntry("Jones 2010")], "None yet."),
+  });
+
+  const result = runCheck(skillFolder);
+
+  assert.equal(result.stdout, 'sources.md:14: entry "Jones 2010" is cited by no footnote and no link under Disagreements; drop it\n');
+  assert.equal(result.exitCode, 1);
+});
+
 test("a combine.md without the skill folder's sources.md fails", () => {
   const skillFolder = writeSkillFolder({ "combine.md": "# Combine\n\nNo claim yet.\n" });
 

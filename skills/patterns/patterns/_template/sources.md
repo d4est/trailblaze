@@ -1,6 +1,6 @@
 # Sources: Pattern name
 
-One entry per source, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Smith 2001` is `[Smith 2001](sources.md#smith-2001)`. Two quotes from one source are two entries, such as `Smith 2001, chapter 2` and `Smith 2001, chapter 5`.
+One entry per source, each a level-3 heading under *Entries*. A claim's footnote links to its entry by the heading's anchor: the entry `### Smith 2001` is `[Smith 2001](sources.md#smith-2001)`. Two quotes from one source are two entries, such as `Smith 2001, chapter 2` and `Smith 2001, chapter 5`. Keep only the entries something cites: a footnote in the README, `history.md` or `faq.md`, or a link under *Disagreements*; `npm run check` fails on an entry nothing cites.
 
 Rank: original author > edited book or paper > major vendor docs > blogs. Blogs illustrate only and never ground *Enters when / Avoid when*.
 

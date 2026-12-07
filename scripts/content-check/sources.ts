@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { resolveAnchorIn } from "./links.ts";
 import { findHeadingAnchors, findNodes, parseMarkdown, startLine, textOf, type MarkdownNode } from "./markdown.ts";
 import { containsTextFragment, describeTextFragment, parsePointer, type Pointer } from "./pointer.ts";
 import type { Problem } from "./problem.ts";
@@ -11,6 +12,8 @@ const SOURCE_STATUSES = ["verified", "secondary", "from-memory"] as const;
 type SourceStatus = (typeof SOURCE_STATUSES)[number];
 
 const ENTRIES_SECTION = "Entries";
+
+const DISAGREEMENTS_SECTION = "Disagreements";
 
 /** Longest quote, counted between its quote marks: quotes rely on fair use (ADR-0003), so they stay short. */
 const QUOTE_MAX_CHARACTERS = 300;
@@ -42,6 +45,8 @@ const sourceFieldsSchema = z.strictObject({
 export interface SourceEntry {
   /** The entry's heading, such as "Smith 2001". */
   name: string;
+  /** The line of its heading. */
+  line: number;
   /** `undefined` when the entry's status is missing or not a source status. */
   status: SourceStatus | undefined;
   /** The Link, `undefined` when it is missing or not an http or https URL. */
@@ -60,6 +65,8 @@ export interface SourcesFile {
   entryByAnchor: ReadonlyMap<string, SourceEntry>;
   /** The anchor of every heading of the file, entries and sections alike. */
   headingAnchors: ReadonlySet<string>;
+  /** The anchors within this file that its Disagreements section links to, such as `smith-2001` for `[Smith 2001](#smith-2001)`. */
+  disagreementAnchors: ReadonlySet<string>;
   problems: Problem[];
 }
 
@@ -72,8 +79,8 @@ interface SourceField {
 
 /**
  * Reads the entries of a `sources.md`, a pattern's or the skill folder's: each level-3 heading
- * under its "Entries" section, followed by a list of `**Field**: value` items, and checks each
- * entry's fields.
+ * under its "Entries" section, followed by a list of `**Field**: value` items. It checks each
+ * entry's fields and collects the anchors within this file that its Disagreements section links to.
  *
  * @param sources - The `sources.md` to read.
  */
@@ -85,6 +92,7 @@ export function parseSources(sources: SkillFile): SourcesFile {
       isMissing: true,
       entryByAnchor: new Map(),
       headingAnchors: new Set(),
+      disagreementAnchors: new Set(),
       problems: [{ file: path, message: "is missing; the claims of its folder cite their sources there" }],
     };
   }
@@ -93,13 +101,20 @@ export function parseSources(sources: SkillFile): SourcesFile {
   const anchors = findHeadingAnchors(tree);
   const anchorOf = (heading: MarkdownNode) => anchors[headings.indexOf(heading)] ?? "";
   const children = tree.children ?? [];
-  const start = children.findIndex((node) => isHeading(node, 2) && textOf(node) === ENTRIES_SECTION);
-  if (start === -1) {
+  const sectionOf = (title: string) => {
+    const start = children.findIndex((node) => isHeading(node, 2) && textOf(node) === title);
+    if (start === -1) return undefined;
+    const end = children.findIndex((node, index) => index > start && isHeading(node, 1, 2));
+    return children.slice(start + 1, end === -1 ? undefined : end);
+  };
+  const section = sectionOf(ENTRIES_SECTION);
+  if (section === undefined) {
     return {
       path,
       isMissing: false,
       entryByAnchor: new Map(),
       headingAnchors: new Set(anchors),
+      disagreementAnchors: new Set(),
       problems: [{ file: path, message: `needs an "${ENTRIES_SECTION}" section with one ### heading per source` }],
     };
   }
@@ -107,8 +122,6 @@ export function parseSources(sources: SkillFile): SourcesFile {
   const entryByAnchor = new Map<string, SourceEntry>();
   const names = new Set<string>();
   const problems: Problem[] = [];
-  const end = children.findIndex((node, index) => index > start && isHeading(node, 1, 2));
-  const section = children.slice(start + 1, end === -1 ? undefined : end);
   section.forEach((node, index) => {
     if (!isHeading(node, 3)) return;
     const name = textOf(node);
@@ -124,10 +137,12 @@ export function parseSources(sources: SkillFile): SourcesFile {
     }
     names.add(name);
     const { problems: fieldProblems, ...entry } = checkEntryFields(path, name, line, fields);
-    entryByAnchor.set(anchorOf(node), { name, ...entry });
+    entryByAnchor.set(anchorOf(node), { name, line, ...entry });
     problems.push(...fieldProblems);
   });
-  return { path, isMissing: false, entryByAnchor, headingAnchors: new Set(anchors), problems };
+  const disagreementLinks = (sectionOf(DISAGREEMENTS_SECTION) ?? []).flatMap((node) => findNodes(node, "link"));
+  const disagreementAnchors = new Set(disagreementLinks.flatMap(({ url }) => resolveAnchorIn(path, url ?? "", path) ?? []));
+  return { path, isMissing: false, entryByAnchor, headingAnchors: new Set(anchors), disagreementAnchors, problems };
 }
 
 function checkEntryFields(
@@ -135,7 +150,7 @@ function checkEntryFields(
   name: string,
   headingLine: number,
   items: readonly MarkdownNode[],
-): Omit<SourceEntry, "name"> & { problems: Problem[] } {
+): Omit<SourceEntry, "name" | "line"> & { problems: Problem[] } {
   const problems: Problem[] = [];
   const fields: SourceField[] = [];
   for (const item of items) {
