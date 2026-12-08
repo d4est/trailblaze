@@ -1,5 +1,7 @@
 # trailblaze
 
+> **Moved:** trailblaze now lives in [d4est/rig](https://github.com/d4est/rig/tree/main/plugins/trailblaze), with its history and issues. Install it with `/plugin marketplace add d4est/rig` and `/plugin install trailblaze@d4est`. This repo is archived.
+
 Sourced guidance, chosen by forces, open to correction.
 
 trailblaze is a knowledge base for coding decisions, published as one Claude Code plugin. Its first topic is architecture and design patterns, shipped as the `patterns` skill: the agent reads a map, opens only the few patterns a decision touches, weighs them against the project's forces, and answers with a decision table whose every claim points to a source.
